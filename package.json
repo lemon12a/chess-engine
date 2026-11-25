@@ -12,6 +12,12 @@
     "socket.io-client": "^4.8.4"
   },
   "devDependencies": {
+    "concurrently": "^10.0.7",
     "drizzle-kit": "^0.31.11"
+  },
+  "scripts": {
+    "dev": "concurrently -n AI,WEB -c blue,green \"npm run ai\" \"npm run web\"",
+    "ai": "cd ai-services && python -X utf8 -m uvicorn run_web:app --port 8000",
+    "web": "npm --prefix web-platform run dev"
   }
 }
