@@ -1,3 +1,4 @@
+import type { HistoryFilter, HistoryPage } from "./historyTypes";
 import type {
   GameView,
   LiveGameSummary,
@@ -79,4 +80,30 @@ export const matchApi = {
   join: (timeControlId: string) => post<MatchStatus>("/api/matchmaking", { timeControlId }),
   status: () => request<MatchStatus>("/api/matchmaking"),
   leave: () => request<{ ok: true }>("/api/matchmaking", { method: "DELETE" }),
+};
+
+export interface AiGameSaved {
+  id: string;
+  status: "ongoing" | "finished";
+  result: "white" | "black" | "draw" | "aborted" | null;
+  reason: string | null;
+  plyCount: number;
+}
+
+/** Lưu lịch sử ván đấu với AI (ván này chạy ở trình duyệt nên phải gửi lên để lưu). */
+export const aiGameApi = {
+  create: async (body: { humanColor: "w" | "b"; levelId: string }) =>
+    (await post<{ id: string }>("/api/ai-games", body)).id,
+  save: async (id: string, body: { sans: string[]; resigned?: boolean }) =>
+    (
+      await request<{ game: AiGameSaved }>(`/api/ai-games/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(body),
+      })
+    ).game,
+};
+
+export const historyApi = {
+  list: (filter: HistoryFilter, offset: number, signal?: AbortSignal) =>
+    request<HistoryPage>(`/api/history?type=${filter}&offset=${offset}`, { signal }),
 };
