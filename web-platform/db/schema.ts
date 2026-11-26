@@ -1,5 +1,8 @@
+import { sql } from "drizzle-orm";
+
 import {
   pgTable,
+  bigserial,
   text,
   timestamp,
   integer,
@@ -180,4 +183,106 @@ export const aiGames = pgTable(
     finishedAt: timestamp("finished_at"),
   },
   (table) => [index("ai_games_user_idx").on(table.userId, table.createdAt)],
+);
+
+// ---------------------------------------------------------------------------
+// Livestream: phòng của một host, kéo dài qua nhiều ván.
+// ---------------------------------------------------------------------------
+
+export const streamStatusEnum = pgEnum("stream_status", ["live", "ended"]);
+
+export const playRequestStatusEnum = pgEnum("play_request_status", [
+  "pending",
+  "accepted",
+  "declined",
+  "cancelled",
+]);
+
+export const streams = pgTable(
+  "streams",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    hostId: text("host_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    status: streamStatusEnum("status").default("live").notNull(),
+    /** Khán giả thấy ván trễ chừng này (5000, 10000 hoặc 20000). Kiểm tra ở API. */
+    spectatorDelayMs: integer("spectator_delay_ms").default(10000).notNull(),
+    /** Ván tạo trong phòng có tính Elo không. Mặc định giao hữu. */
+    rated: boolean("rated").default(false).notNull(),
+    // Chỉ phía streams giữ khoá ngoại tới games; games.stream_id (commit sau) là cột
+    // thường, tránh khoá ngoại vòng làm TypeScript không suy ra được kiểu.
+    currentGameId: uuid("current_game_id").references(() => games.id, {
+      onDelete: "set null",
+    }),
+    startedAtMs: ms("started_at_ms").notNull(),
+    endedAtMs: ms("ended_at_ms"),
+    /** Lần cuối trang của host hỏi server (phát hiện host mất kết nối). */
+    hostSeenMs: ms("host_seen_ms").notNull(),
+    peakViewers: integer("peak_viewers").default(0).notNull(),
+  },
+  (table) => [
+    index("streams_status_idx").on(table.status),
+    // Mỗi host chỉ có một phòng đang phát.
+    uniqueIndex("streams_one_live_per_host_uq")
+      .on(table.hostId)
+      .where(sql`${table.status} = 'live'`),
+  ],
+);
+
+// Người xem đang có mặt. Khóa theo viewerKey (mã ngẫu nhiên mỗi tab) vì người xem
+// không cần đăng nhập. Số người xem = số dòng có lastSeenMs trong vài giây gần đây.
+export const streamViewers = pgTable(
+  "stream_viewers",
+  {
+    streamId: uuid("stream_id")
+      .notNull()
+      .references(() => streams.id, { onDelete: "cascade" }),
+    viewerKey: text("viewer_key").notNull(),
+    lastSeenMs: ms("last_seen_ms").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.streamId, table.viewerKey] }),
+    index("stream_viewers_seen_idx").on(table.streamId, table.lastSeenMs),
+  ],
+);
+
+export const streamMessages = pgTable(
+  "stream_messages",
+  {
+    // id tăng dần để client hỏi "các tin sau id X".
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    streamId: uuid("stream_id")
+      .notNull()
+      .references(() => streams.id, { onDelete: "cascade" }),
+    // Khách bị xoá khi đăng ký: giữ tin nhắn, mất liên kết, còn tên lúc gửi.
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    authorName: text("author_name").notNull(),
+    body: text("body").notNull(),
+    createdAtMs: ms("created_at_ms").notNull(),
+  },
+  (table) => [index("stream_messages_stream_idx").on(table.streamId, table.id)],
+);
+
+export const streamPlayRequests = pgTable(
+  "stream_play_requests",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    streamId: uuid("stream_id")
+      .notNull()
+      .references(() => streams.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    status: playRequestStatusEnum("status").default("pending").notNull(),
+    createdAtMs: ms("created_at_ms").notNull(),
+  },
+  (table) => [
+    // Mỗi người chỉ có một yêu cầu đang chờ trong một phòng.
+    uniqueIndex("stream_play_requests_pending_uq")
+      .on(table.streamId, table.userId)
+      .where(sql`${table.status} = 'pending'`),
+    index("stream_play_requests_stream_idx").on(table.streamId, table.status),
+  ],
 );
