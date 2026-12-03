@@ -33,3 +33,10 @@ export const MATCH_WINDOW = { base: 150, step: 75, intervalMs: 5_000, max: 800 }
 
 /** Độ trễ mặc định khi khán giả xem ván (người chơi không bị trễ). */
 export const DEFAULT_SPECTATOR_DELAY_MS = 10_000;
+
+// ---- Livestream ----
+/** Các mức độ trễ host được chọn cho khán giả. */
+export const STREAM_DELAYS_MS = [5_000, 10_000, 20_000] as const;
+export const STREAM_TITLE_MAX = 60;
+/** Host im lặng quá chừng này thì phòng không còn hiện trên danh sách. */
+export const STREAM_HOST_FRESH_MS = 60_000;
