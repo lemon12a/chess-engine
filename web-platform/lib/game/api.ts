@@ -1,4 +1,5 @@
 import type { HistoryFilter, HistoryPage } from "./historyTypes";
+import type { StreamSummary } from "./streamTypes";
 import type {
   GameView,
   LiveGameSummary,
@@ -106,4 +107,14 @@ export const aiGameApi = {
 export const historyApi = {
   list: (filter: HistoryFilter, offset: number, signal?: AbortSignal) =>
     request<HistoryPage>(`/api/history?type=${filter}&offset=${offset}`, { signal }),
+};
+
+export const liveApi = {
+  list: async (signal?: AbortSignal) =>
+    (await request<{ streams: StreamSummary[] }>("/api/streams", { signal })).streams,
+  create: async (body: { title: string; delayMs: number; rated: boolean }) =>
+    (await post<{ id: string }>("/api/streams", body)).id,
+  end: async (id: string) => {
+    await post<{ ok: true }>(`/api/streams/${id}/end`);
+  },
 };
