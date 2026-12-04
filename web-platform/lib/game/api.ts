@@ -1,5 +1,5 @@
 import type { HistoryFilter, HistoryPage } from "./historyTypes";
-import type { StreamSummary } from "./streamTypes";
+import type { StreamSummary, StreamView } from "./streamTypes";
 import type {
   GameView,
   LiveGameSummary,
@@ -31,7 +31,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       headers: { "Content-Type": "application/json", ...init?.headers },
     });
   } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    if (error instanceof DOMException && error.name === "AbortError")
+      throw error;
     throw new ApiError("network", "Mất kết nối mạng.", 0);
   }
   const body = (await response.json().catch(() => null)) as
@@ -61,7 +62,8 @@ export const gameApi = {
     rated: boolean;
     isPublic: boolean;
   }) => (await post<{ id: string }>("/api/games", body)).id,
-  join: async (id: string) => (await post<{ game: GameView }>(`/api/games/${id}/join`)).game,
+  join: async (id: string) =>
+    (await post<{ game: GameView }>(`/api/games/${id}/join`)).game,
   move: async (
     id: string,
     body: { from: string; to: string; promotion?: string; expectedPly: number },
@@ -73,12 +75,14 @@ export const gameApi = {
   openChallenges: async () =>
     (await request<{ challenges: OpenChallenge[] }>("/api/games")).challenges,
   live: async (signal?: AbortSignal) =>
-    (await request<{ games: LiveGameSummary[] }>("/api/watch", { signal })).games,
+    (await request<{ games: LiveGameSummary[] }>("/api/watch", { signal }))
+      .games,
   me: () => request<MeInfo>("/api/me"),
 };
 
 export const matchApi = {
-  join: (timeControlId: string) => post<MatchStatus>("/api/matchmaking", { timeControlId }),
+  join: (timeControlId: string) =>
+    post<MatchStatus>("/api/matchmaking", { timeControlId }),
   status: () => request<MatchStatus>("/api/matchmaking"),
   leave: () => request<{ ok: true }>("/api/matchmaking", { method: "DELETE" }),
 };
@@ -106,15 +110,25 @@ export const aiGameApi = {
 
 export const historyApi = {
   list: (filter: HistoryFilter, offset: number, signal?: AbortSignal) =>
-    request<HistoryPage>(`/api/history?type=${filter}&offset=${offset}`, { signal }),
+    request<HistoryPage>(`/api/history?type=${filter}&offset=${offset}`, {
+      signal,
+    }),
 };
 
 export const liveApi = {
   list: async (signal?: AbortSignal) =>
-    (await request<{ streams: StreamSummary[] }>("/api/streams", { signal })).streams,
+    (await request<{ streams: StreamSummary[] }>("/api/streams", { signal }))
+      .streams,
   create: async (body: { title: string; delayMs: number; rated: boolean }) =>
     (await post<{ id: string }>("/api/streams", body)).id,
   end: async (id: string) => {
     await post<{ ok: true }>(`/api/streams/${id}/end`);
   },
+  view: async (id: string, viewerKey: string, signal?: AbortSignal) =>
+    (
+      await request<{ stream: StreamView }>(
+        `/api/streams/${id}?vk=${encodeURIComponent(viewerKey)}`,
+        { signal },
+      )
+    ).stream,
 };

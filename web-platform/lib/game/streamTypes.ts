@@ -1,3 +1,5 @@
+import type { GameStatus } from "./types";
+
 export interface StreamHost {
   id: string;
   name: string;
@@ -13,12 +15,15 @@ export interface StreamSummary {
   delayMs: number;
   currentGameId: string | null;
   startedAtMs: number;
+  viewerCount: number;
 }
 
 export interface StreamView extends StreamSummary {
   status: "live" | "ended";
   /** false khi host đã im lặng quá STREAM_HOST_FRESH_MS. */
   hostOnline: boolean;
+  /** Trạng thái ván hiện tại của phòng (null nếu chưa có ván nào). */
+  currentGameStatus: GameStatus | null;
   serverNowMs: number;
   viewer: { userId: string | null; isHost: boolean };
 }

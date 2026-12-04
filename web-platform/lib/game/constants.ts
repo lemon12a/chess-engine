@@ -40,3 +40,6 @@ export const STREAM_DELAYS_MS = [5_000, 10_000, 20_000] as const;
 export const STREAM_TITLE_MAX = 60;
 /** Host im lặng quá chừng này thì phòng không còn hiện trên danh sách. */
 export const STREAM_HOST_FRESH_MS = 60_000;
+
+/** Người xem im lặng quá chừng này thì không còn tính là đang xem. */
+export const STREAM_VIEWER_FRESH_MS = 15_000;

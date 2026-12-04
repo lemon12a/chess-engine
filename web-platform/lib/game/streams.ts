@@ -1,22 +1,24 @@
-import { and, desc, eq, gt, inArray, lt } from "drizzle-orm";
-import { db, ratings, streams, user } from "@/db/client";
+import { and, count, desc, eq, gt, inArray, lt } from "drizzle-orm";
+import { db, games, ratings, streams, streamViewers, user } from "@/db/client";
 import {
   DEFAULT_RATING,
   HEARTBEAT_WRITE_MS,
   RATING_CATEGORY,
   STREAM_HOST_FRESH_MS,
+  STREAM_VIEWER_FRESH_MS,
 } from "./constants";
 import { GameError } from "./errors";
 import { displayName } from "./names";
 import type { StreamInput } from "./streamInput";
 import type { StreamHost, StreamSummary, StreamView } from "./streamTypes";
 import { dbNowMs } from "./time";
+import type { GameStatus } from "./types";
 
 type StreamRow = typeof streams.$inferSelect;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function assertStreamId(id: string) {
+export function assertStreamId(id: string) {
   if (!UUID_RE.test(id)) {
     throw new GameError("not_found", "Không tìm thấy phòng livestream.", 404);
   }
@@ -56,7 +58,37 @@ async function loadHosts(ids: string[]): Promise<Map<string, StreamHost>> {
   return map;
 }
 
-function toSummary(row: StreamRow, host: StreamHost): StreamSummary {
+/** Số người xem đang có mặt của từng phòng (không tính host). */
+async function countViewers(ids: string[], now: number): Promise<Map<string, number>> {
+  const map = new Map<string, number>();
+  if (ids.length === 0) return map;
+  const rows = await db
+    .select({ streamId: streamViewers.streamId, total: count() })
+    .from(streamViewers)
+    .where(
+      and(
+        inArray(streamViewers.streamId, ids),
+        gt(streamViewers.lastSeenMs, now - STREAM_VIEWER_FRESH_MS),
+      ),
+    )
+    .groupBy(streamViewers.streamId);
+  for (const row of rows) map.set(row.streamId, row.total);
+  return map;
+}
+
+/** Ghi tín hiệu "đang xem". Chỉ ghi khi tín hiệu cũ hơn HEARTBEAT_WRITE_MS. */
+async function touchViewer(streamId: string, viewerKey: string, now: number) {
+  await db
+    .insert(streamViewers)
+    .values({ streamId, viewerKey, lastSeenMs: now })
+    .onConflictDoUpdate({
+      target: [streamViewers.streamId, streamViewers.viewerKey],
+      set: { lastSeenMs: now },
+      setWhere: lt(streamViewers.lastSeenMs, now - HEARTBEAT_WRITE_MS),
+    });
+}
+
+function toSummary(row: StreamRow, host: StreamHost, viewerCount: number): StreamSummary {
   return {
     id: row.id,
     title: row.title,
@@ -65,6 +97,7 @@ function toSummary(row: StreamRow, host: StreamHost): StreamSummary {
     delayMs: row.spectatorDelayMs,
     currentGameId: row.currentGameId,
     startedAtMs: row.startedAtMs,
+    viewerCount,
   };
 }
 
@@ -162,16 +195,25 @@ export async function listLiveStreams(): Promise<StreamSummary[]> {
     .limit(50);
 
   const hosts = await loadHosts(rows.map((row) => row.hostId));
+  const counts = await countViewers(
+    rows.map((row) => row.id),
+    now,
+  );
   return rows.flatMap((row) => {
     const host = hosts.get(row.hostId);
-    return host ? [toSummary(row, host)] : [];
+    return host ? [toSummary(row, host, counts.get(row.id) ?? 0)] : [];
   });
 }
 
-/** Thông tin một phòng. Nếu người hỏi là host thì ghi tín hiệu "host còn đó". */
+/**
+ * Thông tin một phòng. Mỗi lần gọi cũng là một tín hiệu sống:
+ * nếu người hỏi là host thì ghi "host còn đó", nếu là người xem (có viewerKey)
+ * thì ghi "đang xem".
+ */
 export async function getStreamView(
   streamId: string,
   viewerId: string | null,
+  viewerKey: string | null = null,
 ): Promise<StreamView> {
   assertStreamId(streamId);
   const now = await dbNowMs(db);
@@ -180,13 +222,30 @@ export async function getStreamView(
   if (!found) throw new GameError("not_found", "Không tìm thấy phòng livestream.", 404);
   let row = found;
 
+  const live = row.status === "live";
   const isHost = viewerId !== null && row.hostId === viewerId;
-  if (isHost && row.status === "live" && now - row.hostSeenMs >= HEARTBEAT_WRITE_MS) {
+
+  if (isHost && live && now - row.hostSeenMs >= HEARTBEAT_WRITE_MS) {
     await db
       .update(streams)
       .set({ hostSeenMs: now })
       .where(and(eq(streams.id, streamId), eq(streams.status, "live")));
     row = { ...row, hostSeenMs: now };
+  }
+  if (!isHost && live && viewerKey) await touchViewer(row.id, viewerKey, now);
+
+  const viewerCount = (await countViewers([row.id], now)).get(row.id) ?? 0;
+  if (viewerCount > row.peakViewers) {
+    await db.update(streams).set({ peakViewers: viewerCount }).where(eq(streams.id, row.id));
+  }
+
+  let currentGameStatus: GameStatus | null = null;
+  if (row.currentGameId) {
+    const [game] = await db
+      .select({ status: games.status })
+      .from(games)
+      .where(eq(games.id, row.currentGameId));
+    currentGameStatus = game?.status ?? null;
   }
 
   const hosts = await loadHosts([row.hostId]);
@@ -194,9 +253,10 @@ export async function getStreamView(
   if (!host) throw new GameError("not_found", "Không tìm thấy phòng livestream.", 404);
 
   return {
-    ...toSummary(row, host),
+    ...toSummary(row, host, viewerCount),
     status: row.status,
     hostOnline: now - row.hostSeenMs <= STREAM_HOST_FRESH_MS,
+    currentGameStatus,
     serverNowMs: now,
     viewer: { userId: viewerId, isHost },
   };

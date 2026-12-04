@@ -70,6 +70,9 @@ export function StreamList() {
                 <Badge variant="light" size="sm">
                   Trễ {Math.round(stream.delayMs / 1000)} giây
                 </Badge>
+                <Badge variant="light" size="sm" color="blue">
+                  {stream.viewerCount} đang xem
+                </Badge>
               </Group>
             </Stack>
             <Button
