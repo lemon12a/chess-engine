@@ -43,3 +43,10 @@ export const STREAM_HOST_FRESH_MS = 60_000;
 
 /** Người xem im lặng quá chừng này thì không còn tính là đang xem. */
 export const STREAM_VIEWER_FRESH_MS = 15_000;
+
+/** Độ dài tối đa một tin nhắn trong phòng livestream. */
+export const STREAM_CHAT_MAX = 200;
+/** Khoảng cách tối thiểu giữa hai tin của cùng một người. */
+export const STREAM_CHAT_COOLDOWN_MS = 1_500;
+/** Số tin tối đa mỗi lần tải. */
+export const STREAM_CHAT_PAGE = 50;

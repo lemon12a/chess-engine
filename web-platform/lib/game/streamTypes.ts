@@ -27,3 +27,13 @@ export interface StreamView extends StreamSummary {
   serverNowMs: number;
   viewer: { userId: string | null; isHost: boolean };
 }
+
+export interface StreamMessage {
+  id: number;
+  /** null nếu tài khoản (khách) đã bị xoá; vẫn còn tên lúc gửi. */
+  userId: string | null;
+  authorName: string;
+  body: string;
+  createdAtMs: number;
+  isHost: boolean;
+}

@@ -9,7 +9,8 @@ export type GameErrorCode =
   | "out_of_sync"
   | "invalid_state"
   | "already_in_game"
-  | "expired";
+  | "expired"
+  | "rate_limited";
 
 export class GameError extends Error {
   constructor(

@@ -1,5 +1,5 @@
 "use client";
-
+import { StreamChat } from "@/components/live/StreamChat";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -94,8 +94,12 @@ export function StreamRoom({ streamId }: { streamId: string }) {
     );
   }
 
-  // Cột bên phải (chat, yêu cầu chơi) sẽ thêm ở các commit sau.
-  const sidebar = null;
+  // Cột bên phải: chat (commit sau thêm khung yêu cầu chơi phía trên).
+  const sidebar = (
+    <Stack gap="sm" style={{ flex: "1 1 300px", maxWidth: 360, minWidth: 0 }}>
+      <StreamChat streamId={stream.id} live={live} />
+    </Stack>
+  );
 
   return (
     <Stack gap="md">

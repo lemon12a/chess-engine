@@ -1,5 +1,5 @@
 import type { HistoryFilter, HistoryPage } from "./historyTypes";
-import type { StreamSummary, StreamView } from "./streamTypes";
+import type { StreamMessage, StreamSummary, StreamView } from "./streamTypes";
 import type {
   GameView,
   LiveGameSummary,
@@ -131,4 +131,17 @@ export const liveApi = {
         { signal },
       )
     ).stream,
+  messages: async (id: string, after: number, signal?: AbortSignal) =>
+    (
+      await request<{ messages: StreamMessage[] }>(
+        `/api/streams/${id}/messages?after=${after}`,
+        { signal },
+      )
+    ).messages,
+  send: async (id: string, body: string) =>
+    (
+      await post<{ message: StreamMessage }>(`/api/streams/${id}/messages`, {
+        body,
+      })
+    ).message,
 };
