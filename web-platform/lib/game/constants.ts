@@ -50,3 +50,8 @@ export const STREAM_CHAT_MAX = 200;
 export const STREAM_CHAT_COOLDOWN_MS = 1_500;
 /** Số tin tối đa mỗi lần tải. */
 export const STREAM_CHAT_PAGE = 50;
+
+/** Yêu cầu xin chơi quá chừng này thì hết hạn (người xin bấm lại để gửi lại). */
+export const PLAY_REQUEST_TTL_MS = 120_000;
+/** Số yêu cầu tối đa host thấy cùng lúc. */
+export const PLAY_REQUESTS_MAX = 20;

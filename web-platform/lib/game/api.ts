@@ -144,4 +144,23 @@ export const liveApi = {
         body,
       })
     ).message,
+  requestPlay: async (id: string) => {
+    await post<{ ok: true }>(`/api/streams/${id}/play-requests`);
+  },
+  cancelPlay: async (id: string) => {
+    await request<{ ok: true }>(`/api/streams/${id}/play-requests`, {
+      method: "DELETE",
+    });
+  },
+  answerPlay: async (
+    id: string,
+    requestId: string,
+    body: { action: "accept" | "decline"; timeControlId?: string },
+  ) =>
+    (
+      await post<{ gameId: string | null }>(
+        `/api/streams/${id}/play-requests/${requestId}`,
+        body,
+      )
+    ).gameId,
 };

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { db, games, moves, ratings, user } from "@/db/client";
 import {
@@ -55,10 +55,12 @@ type GamePatch = Partial<typeof games.$inferInsert>;
 // Tiện ích nhỏ
 // ---------------------------------------------------------------------------
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function assertGameId(id: string) {
-  if (!UUID_RE.test(id)) throw new GameError("not_found", "Không tìm thấy ván cờ.", 404);
+  if (!UUID_RE.test(id))
+    throw new GameError("not_found", "Không tìm thấy ván cờ.", 404);
 }
 
 export function sideOfUser(game: GameRow, userId: string | null): Side | null {
@@ -68,7 +70,10 @@ export function sideOfUser(game: GameRow, userId: string | null): Side | null {
   return null;
 }
 
-export function clockStateOf(game: GameRow, plyCount = game.plyCount): ClockState {
+export function clockStateOf(
+  game: GameRow,
+  plyCount = game.plyCount,
+): ClockState {
   return {
     plyCount,
     remainingMs: { w: game.whiteMs, b: game.blackMs },
@@ -92,7 +97,11 @@ const seenColumn = (side: Side, now: number): GamePatch =>
   side === "w" ? { whiteSeenMs: now } : { blackSeenMs: now };
 
 async function lockGame(tx: Tx, id: string): Promise<GameRow | undefined> {
-  const [row] = await tx.select().from(games).where(eq(games.id, id)).for("update");
+  const [row] = await tx
+    .select()
+    .from(games)
+    .where(eq(games.id, id))
+    .for("update");
   return row;
 }
 
@@ -133,7 +142,11 @@ export async function findOngoingGameId(
   return row?.id ?? null;
 }
 
-export async function ensureRating(tx: Tx, userId: string, category = RATING_CATEGORY) {
+export async function ensureRating(
+  tx: Tx,
+  userId: string,
+  category = RATING_CATEGORY,
+) {
   await tx.insert(ratings).values({ userId, category }).onConflictDoNothing();
   const [row] = await tx
     .select()
@@ -197,12 +210,18 @@ async function finishGame(
     const rows = await tx
       .select()
       .from(ratings)
-      .where(and(inArray(ratings.userId, [whiteId, blackId]), eq(ratings.category, category)))
+      .where(
+        and(
+          inArray(ratings.userId, [whiteId, blackId]),
+          eq(ratings.category, category),
+        ),
+      )
       .orderBy(asc(ratings.userId))
       .for("update");
     const white = rows.find((row) => row.userId === whiteId)!;
     const black = rows.find((row) => row.userId === blackId)!;
-    const score = outcome.result === "white" ? 1 : outcome.result === "black" ? 0 : 0.5;
+    const score =
+      outcome.result === "white" ? 1 : outcome.result === "black" ? 0 : 0.5;
     const elo = computeElo(
       { rating: white.rating, gamesPlayed: white.gamesPlayed },
       { rating: black.rating, gamesPlayed: black.gamesPlayed },
@@ -211,7 +230,12 @@ async function finishGame(
 
     const bump = (column: AnyPgColumn, condition: boolean) =>
       condition ? sql`${column} + 1` : sql`${column}`;
-    const update = (userId: string, after: number, won: boolean, drew: boolean) =>
+    const update = (
+      userId: string,
+      after: number,
+      won: boolean,
+      drew: boolean,
+    ) =>
       tx
         .update(ratings)
         .set({
@@ -237,7 +261,11 @@ async function finishGame(
     const ids = [whiteId, blackId].filter((id): id is string => Boolean(id));
     const named = ids.length
       ? await tx
-          .select({ id: user.id, name: user.name, isAnonymous: user.isAnonymous })
+          .select({
+            id: user.id,
+            name: user.name,
+            isAnonymous: user.isAnonymous,
+          })
           .from(user)
           .where(inArray(user.id, ids))
       : [];
@@ -336,7 +364,12 @@ async function mutateOngoing(
     const game = await lockGame(tx, gameId);
     if (!game) throw new GameError("not_found", "Không tìm thấy ván cờ.", 404);
     const side = sideOfUser(game, userId);
-    if (!side) throw new GameError("forbidden", "Bạn không phải người chơi của ván này.", 403);
+    if (!side)
+      throw new GameError(
+        "forbidden",
+        "Bạn không phải người chơi của ván này.",
+        403,
+      );
     if (game.status !== "ongoing") return "over" as const;
 
     const sans = await loadSans(tx, gameId);
@@ -367,6 +400,10 @@ export interface CreateChallengeOptions {
   rated: boolean;
   isPublic: boolean;
   spectatorDelayMs?: number;
+  /** Ván thuộc một phòng livestream. */
+  streamId?: string;
+  /** Chỉ người này được nhận thách đấu. */
+  reservedForUserId?: string;
 }
 
 export async function createChallenge(
@@ -377,14 +414,23 @@ export async function createChallenge(
     await lockUsers(tx, [userId]);
     const active = await findOngoingGameId(tx, userId);
     if (active) {
-      throw new GameError("already_in_game", "Bạn đang có một ván chưa kết thúc.", 409, {
-        gameId: active,
-      });
+      throw new GameError(
+        "already_in_game",
+        "Bạn đang có một ván chưa kết thúc.",
+        409,
+        {
+          gameId: active,
+        },
+      );
     }
     const now = await dbNowMs(tx);
     await abortWaitingGamesOf(tx, userId, now); // mỗi người chỉ giữ một thách đấu
     const side: Side =
-      options.color === "random" ? (Math.random() < 0.5 ? "w" : "b") : options.color;
+      options.color === "random"
+        ? Math.random() < 0.5
+          ? "w"
+          : "b"
+        : options.color;
     const [row] = await tx
       .insert(games)
       .values({
@@ -401,7 +447,10 @@ export async function createChallenge(
         clockAtMs: now,
         whiteSeenMs: side === "w" ? now : 0,
         blackSeenMs: side === "b" ? now : 0,
-        spectatorDelayMs: options.spectatorDelayMs ?? DEFAULT_SPECTATOR_DELAY_MS,
+        spectatorDelayMs:
+          options.spectatorDelayMs ?? DEFAULT_SPECTATOR_DELAY_MS,
+        streamId: options.streamId ?? null,
+        reservedForUserId: options.reservedForUserId ?? null,
       })
       .returning({ id: games.id });
     return row.id;
@@ -413,30 +462,60 @@ export async function joinGame(userId: string, gameId: string): Promise<void> {
   const flag = await db.transaction(async (tx) => {
     const game = await lockGame(tx, gameId);
     if (!game) throw new GameError("not_found", "Không tìm thấy ván cờ.", 404);
-    if (sideOfUser(game, userId) && game.status === "ongoing") return "ok" as const; // đã ở trong ván
+    if (sideOfUser(game, userId) && game.status === "ongoing")
+      return "ok" as const; // đã ở trong ván
     if (game.status !== "waiting") {
-      throw new GameError("invalid_state", "Ván này đã bắt đầu hoặc đã bị hủy.", 409);
+      throw new GameError(
+        "invalid_state",
+        "Ván này đã bắt đầu hoặc đã bị hủy.",
+        409,
+      );
     }
     const creatorId = game.whitePlayerId ?? game.blackPlayerId;
-    if (!creatorId) throw new GameError("invalid_state", "Thách đấu không hợp lệ.", 409);
+    if (!creatorId)
+      throw new GameError("invalid_state", "Thách đấu không hợp lệ.", 409);
     if (creatorId === userId) {
-      throw new GameError("bad_request", "Bạn không thể tự chơi với chính mình.");
+      throw new GameError(
+        "bad_request",
+        "Bạn không thể tự chơi với chính mình.",
+      );
+    }
+    if (game.reservedForUserId && game.reservedForUserId !== userId) {
+      throw new GameError(
+        "forbidden",
+        "Ván này dành riêng cho người được host mời.",
+        403,
+      );
     }
 
     await lockUsers(tx, [userId, creatorId]);
     const now = await dbNowMs(tx);
-    const creatorSeen = game.whitePlayerId ? game.whiteSeenMs : game.blackSeenMs;
+    const creatorSeen = game.whitePlayerId
+      ? game.whiteSeenMs
+      : game.blackSeenMs;
     const creatorActive = await findOngoingGameId(tx, creatorId);
     if (now - creatorSeen > WAITING_EXPIRE_MS || creatorActive) {
-      await finishGame(tx, game, [], { result: "aborted", reason: "aborted" }, now, clockStateOf(game));
+      await finishGame(
+        tx,
+        game,
+        [],
+        { result: "aborted", reason: "aborted" },
+        now,
+        clockStateOf(game),
+      );
       // Phải ghi nhận việc huỷ trước khi báo lỗi, nên báo lỗi ở ngoài giao dịch.
       return "expired" as const;
     }
     const joinerActive = await findOngoingGameId(tx, userId);
     if (joinerActive) {
-      throw new GameError("already_in_game", "Bạn đang có một ván chưa kết thúc.", 409, {
-        gameId: joinerActive,
-      });
+      throw new GameError(
+        "already_in_game",
+        "Bạn đang có một ván chưa kết thúc.",
+        409,
+        {
+          gameId: joinerActive,
+        },
+      );
     }
 
     await tx
@@ -476,7 +555,11 @@ export async function makeMove(
       throw new GameError("not_your_turn", "Chưa đến lượt bạn.", 409);
     }
     if (input.expectedPly !== plyCount) {
-      throw new GameError("out_of_sync", "Thế cờ đã thay đổi, hãy thử lại.", 409);
+      throw new GameError(
+        "out_of_sync",
+        "Thế cờ đã thay đổi, hãy thử lại.",
+        409,
+      );
     }
 
     const chess = replay(sans);
@@ -515,7 +598,9 @@ export async function makeMove(
     }
     // Đi quân tức là từ chối lời xin hòa của đối thủ.
     const drawOfferedBy =
-      game.drawOfferedBy && game.drawOfferedBy !== side ? null : game.drawOfferedBy;
+      game.drawOfferedBy && game.drawOfferedBy !== side
+        ? null
+        : game.drawOfferedBy;
     await tx
       .update(games)
       .set({
@@ -529,17 +614,31 @@ export async function makeMove(
 }
 
 /** Xin thua; với thách đấu chưa có đối thủ thì là huỷ thách đấu. */
-export async function resignGame(gameId: string, userId: string): Promise<void> {
+export async function resignGame(
+  gameId: string,
+  userId: string,
+): Promise<void> {
   assertGameId(gameId);
   const cancelled = await db.transaction(async (tx) => {
     const game = await lockGame(tx, gameId);
     if (!game) throw new GameError("not_found", "Không tìm thấy ván cờ.", 404);
     if (game.status !== "waiting") return false;
     if (!sideOfUser(game, userId)) {
-      throw new GameError("forbidden", "Bạn không phải người chơi của ván này.", 403);
+      throw new GameError(
+        "forbidden",
+        "Bạn không phải người chơi của ván này.",
+        403,
+      );
     }
     const now = await dbNowMs(tx);
-    await finishGame(tx, game, [], { result: "aborted", reason: "aborted" }, now, clockStateOf(game));
+    await finishGame(
+      tx,
+      game,
+      [],
+      { result: "aborted", reason: "aborted" },
+      now,
+      clockStateOf(game),
+    );
     return true;
   });
   if (cancelled) return;
@@ -570,7 +669,14 @@ export async function respondDraw(
 
     const acceptDraw = async () => {
       const clock = settleClock(clockStateOf(game, sans.length), now);
-      await finishGame(tx, game, sans, { result: "draw", reason: "agreement" }, now, clock);
+      await finishGame(
+        tx,
+        game,
+        sans,
+        { result: "draw", reason: "agreement" },
+        now,
+        clock,
+      );
     };
 
     if (action === "accept") {
@@ -584,7 +690,10 @@ export async function respondDraw(
       if (offered !== opponent) {
         throw new GameError("invalid_state", "Đối thủ chưa xin hòa.", 409);
       }
-      await tx.update(games).set({ drawOfferedBy: null }).where(eq(games.id, game.id));
+      await tx
+        .update(games)
+        .set({ drawOfferedBy: null })
+        .where(eq(games.id, game.id));
       await touchRow(tx, game, side, sans.length, now);
       return;
     }
@@ -594,7 +703,10 @@ export async function respondDraw(
       return;
     }
     if (offered === side) return;
-    await tx.update(games).set({ drawOfferedBy: side }).where(eq(games.id, game.id));
+    await tx
+      .update(games)
+      .set({ drawOfferedBy: side })
+      .where(eq(games.id, game.id));
     await touchRow(tx, game, side, sans.length, now);
   });
 }
@@ -608,7 +720,10 @@ export async function respondDraw(
  * đã kết thúc, hoặc (b) tín hiệu sống của người chơi đã cũ hơn HEARTBEAT_WRITE_MS.
  * Nhờ vậy không cần tiến trình chạy nền: ai poll thì người đó kích hoạt việc xử lý.
  */
-async function syncGame(gameId: string, viewerId: string | null): Promise<void> {
+async function syncGame(
+  gameId: string,
+  viewerId: string | null,
+): Promise<void> {
   const [row] = await db.select().from(games).where(eq(games.id, gameId));
   if (!row) throw new GameError("not_found", "Không tìm thấy ván cờ.", 404);
   if (row.status !== "ongoing" && row.status !== "waiting") return;
@@ -631,22 +746,38 @@ async function syncGame(gameId: string, viewerId: string | null): Promise<void> 
 
   await db.transaction(async (tx) => {
     const game = await lockGame(tx, gameId);
-    if (!game || (game.status !== "ongoing" && game.status !== "waiting")) return;
+    if (!game || (game.status !== "ongoing" && game.status !== "waiting"))
+      return;
     const lockedNow = await dbNowMs(tx);
     const lockedSide = sideOfUser(game, viewerId);
 
     if (game.status === "waiting") {
-      const creatorSeen = game.whitePlayerId ? game.whiteSeenMs : game.blackSeenMs;
+      const creatorSeen = game.whitePlayerId
+        ? game.whiteSeenMs
+        : game.blackSeenMs;
       if (lockedNow - creatorSeen > WAITING_EXPIRE_MS) {
-        await finishGame(tx, game, [], { result: "aborted", reason: "aborted" }, lockedNow, clockStateOf(game));
+        await finishGame(
+          tx,
+          game,
+          [],
+          { result: "aborted", reason: "aborted" },
+          lockedNow,
+          clockStateOf(game),
+        );
       } else if (lockedSide) {
-        await tx.update(games).set(seenColumn(lockedSide, lockedNow)).where(eq(games.id, gameId));
+        await tx
+          .update(games)
+          .set(seenColumn(lockedSide, lockedNow))
+          .where(eq(games.id, gameId));
       }
       return;
     }
 
     const sans = await loadSans(tx, gameId);
-    const termination = detectTermination(clockStateOf(game, sans.length), lockedNow);
+    const termination = detectTermination(
+      clockStateOf(game, sans.length),
+      lockedNow,
+    );
     if (termination) {
       await endByTermination(tx, game, sans, termination, lockedNow);
     } else if (lockedSide) {
@@ -678,7 +809,9 @@ async function loadPlayers(
   const rated = await exec
     .select()
     .from(ratings)
-    .where(and(inArray(ratings.userId, realIds), eq(ratings.category, category)));
+    .where(
+      and(inArray(ratings.userId, realIds), eq(ratings.category, category)),
+    );
   const result: Record<string, PlayerRecord> = {};
   for (const u of users) {
     result[u.id] = {
@@ -743,7 +876,11 @@ export function buildView(
           ticking: remaining[active] > 0 ? active : null,
         };
       } else {
-        clocks = { whiteMs: game.timeBaseMs, blackMs: game.timeBaseMs, ticking: null };
+        clocks = {
+          whiteMs: game.timeBaseMs,
+          blackMs: game.timeBaseMs,
+          ticking: null,
+        };
       }
     }
   } else {
@@ -758,15 +895,30 @@ export function buildView(
       b: live && isOffline(state, "b", now),
     },
     abandonInMs: {
-      w: live && isOffline(state, "w", now) ? Math.max(0, ABANDON_MS - silentFor(state, "w", now)) : null,
-      b: live && isOffline(state, "b", now) ? Math.max(0, ABANDON_MS - silentFor(state, "b", now)) : null,
+      w:
+        live && isOffline(state, "w", now)
+          ? Math.max(0, ABANDON_MS - silentFor(state, "w", now))
+          : null,
+      b:
+        live && isOffline(state, "b", now)
+          ? Math.max(0, ABANDON_MS - silentFor(state, "b", now))
+          : null,
     },
   };
 
-  const playerInfo = (id: string | null, before: number | null, after: number | null): PlayerInfo | null => {
+  const playerInfo = (
+    id: string | null,
+    before: number | null,
+    after: number | null,
+  ): PlayerInfo | null => {
     if (!id) return null;
-    const record = players[id] ?? { name: "Khách đã rời", isGuest: true, rating: DEFAULT_RATING };
-    const withDelta = showEnd && game.rated && before !== null && after !== null;
+    const record = players[id] ?? {
+      name: "Khách đã rời",
+      isGuest: true,
+      rating: DEFAULT_RATING,
+    };
+    const withDelta =
+      showEnd && game.rated && before !== null && after !== null;
     return {
       id,
       name: record.name,
@@ -788,8 +940,16 @@ export function buildView(
       baseMs: game.timeBaseMs,
       incrementMs: game.incrementMs,
     },
-    white: playerInfo(game.whitePlayerId, game.whiteRatingBefore, game.whiteRatingAfter),
-    black: playerInfo(game.blackPlayerId, game.blackRatingBefore, game.blackRatingAfter),
+    white: playerInfo(
+      game.whitePlayerId,
+      game.whiteRatingBefore,
+      game.whiteRatingAfter,
+    ),
+    black: playerInfo(
+      game.blackPlayerId,
+      game.blackRatingBefore,
+      game.blackRatingAfter,
+    ),
     sans,
     plyCount: sans.length,
     clocks,
@@ -842,7 +1002,13 @@ export async function listOpenChallenges(): Promise<OpenChallenge[]> {
   const rows = await db
     .select()
     .from(games)
-    .where(and(eq(games.status, "waiting"), eq(games.isPublic, true)))
+    .where(
+      and(
+        eq(games.status, "waiting"),
+        eq(games.isPublic, true),
+        isNull(games.reservedForUserId), // ván mời riêng không hiện trên sảnh
+      ),
+    )
     .orderBy(desc(games.createdAt))
     .limit(50);
   const fresh = rows.filter((game) => {
@@ -901,12 +1067,20 @@ export async function getMe(userId: string): Promise<MeInfo> {
     .from(user)
     .where(eq(user.id, userId));
   if (!u) {
-    return { user: null, rating: null, gamesPlayed: 0, activeGameId: null, waitingGameId: null };
+    return {
+      user: null,
+      rating: null,
+      gamesPlayed: 0,
+      activeGameId: null,
+      waitingGameId: null,
+    };
   }
   const [rating] = await db
     .select()
     .from(ratings)
-    .where(and(eq(ratings.userId, userId), eq(ratings.category, RATING_CATEGORY)));
+    .where(
+      and(eq(ratings.userId, userId), eq(ratings.category, RATING_CATEGORY)),
+    );
   const activeGameId = await findOngoingGameId(db, userId);
   const [waiting] = await db
     .select({ id: games.id })

@@ -25,7 +25,10 @@ export interface StreamView extends StreamSummary {
   /** Trạng thái ván hiện tại của phòng (null nếu chưa có ván nào). */
   currentGameStatus: GameStatus | null;
   serverNowMs: number;
-  viewer: { userId: string | null; isHost: boolean };
+  /** `requested`: người xem này có yêu cầu xin chơi đang chờ. */
+  viewer: { userId: string | null; isHost: boolean; requested: boolean };
+  /** Yêu cầu đang chờ; chỉ host thấy, người khác nhận mảng rỗng. */
+  playRequests: StreamPlayRequest[];
 }
 
 export interface StreamMessage {
@@ -36,4 +39,13 @@ export interface StreamMessage {
   body: string;
   createdAtMs: number;
   isHost: boolean;
+}
+
+export interface StreamPlayRequest {
+  id: string;
+  userId: string;
+  name: string;
+  rating: number;
+  isGuest: boolean;
+  createdAtMs: number;
 }

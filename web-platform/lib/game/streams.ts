@@ -1,5 +1,6 @@
 import { and, count, desc, eq, gt, inArray, lt } from "drizzle-orm";
 import { db, games, ratings, streams, streamViewers, user } from "@/db/client";
+import { hasPendingRequest, loadPlayRequests } from "./streamPlay";
 import {
   DEFAULT_RATING,
   HEARTBEAT_WRITE_MS,
@@ -16,7 +17,8 @@ import type { GameStatus } from "./types";
 
 type StreamRow = typeof streams.$inferSelect;
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function assertStreamId(id: string) {
   if (!UUID_RE.test(id)) {
@@ -27,7 +29,9 @@ export function assertStreamId(id: string) {
 /** Drizzle có thể bọc lỗi của driver trong `cause`, nên kiểm tra cả hai lớp. */
 function isUniqueViolation(error: unknown): boolean {
   const codeOf = (value: unknown) =>
-    value && typeof value === "object" ? (value as { code?: unknown }).code : undefined;
+    value && typeof value === "object"
+      ? (value as { code?: unknown }).code
+      : undefined;
   return (
     codeOf(error) === "23505" ||
     codeOf((error as { cause?: unknown } | null)?.cause) === "23505"
@@ -46,20 +50,29 @@ async function loadHosts(ids: string[]): Promise<Map<string, StreamHost>> {
   const rated = await db
     .select({ userId: ratings.userId, rating: ratings.rating })
     .from(ratings)
-    .where(and(inArray(ratings.userId, unique), eq(ratings.category, RATING_CATEGORY)));
+    .where(
+      and(
+        inArray(ratings.userId, unique),
+        eq(ratings.category, RATING_CATEGORY),
+      ),
+    );
 
   for (const person of people) {
     map.set(person.id, {
       id: person.id,
       name: displayName(person),
-      rating: rated.find((row) => row.userId === person.id)?.rating ?? DEFAULT_RATING,
+      rating:
+        rated.find((row) => row.userId === person.id)?.rating ?? DEFAULT_RATING,
     });
   }
   return map;
 }
 
 /** Số người xem đang có mặt của từng phòng (không tính host). */
-async function countViewers(ids: string[], now: number): Promise<Map<string, number>> {
+async function countViewers(
+  ids: string[],
+  now: number,
+): Promise<Map<string, number>> {
   const map = new Map<string, number>();
   if (ids.length === 0) return map;
   const rows = await db
@@ -88,7 +101,11 @@ async function touchViewer(streamId: string, viewerKey: string, now: number) {
     });
 }
 
-function toSummary(row: StreamRow, host: StreamHost, viewerCount: number): StreamSummary {
+function toSummary(
+  row: StreamRow,
+  host: StreamHost,
+  viewerCount: number,
+): StreamSummary {
   return {
     id: row.id,
     title: row.title,
@@ -102,12 +119,16 @@ function toSummary(row: StreamRow, host: StreamHost, viewerCount: number): Strea
 }
 
 /** Tạo phòng. Chỉ tài khoản đã đăng ký (khách bị xoá khi đăng ký nên không làm host). */
-export async function createStream(hostId: string, input: StreamInput): Promise<string> {
+export async function createStream(
+  hostId: string,
+  input: StreamInput,
+): Promise<string> {
   const [host] = await db
     .select({ isAnonymous: user.isAnonymous })
     .from(user)
     .where(eq(user.id, hostId));
-  if (!host) throw new GameError("unauthorized", "Không tìm thấy tài khoản.", 401);
+  if (!host)
+    throw new GameError("unauthorized", "Không tìm thấy tài khoản.", 401);
   if (host.isAnonymous) {
     throw new GameError(
       "forbidden",
@@ -163,13 +184,17 @@ export async function createStream(hostId: string, input: StreamInput): Promise<
  * Đóng phòng (chỉ host). Gọi lại khi phòng đã đóng thì không làm gì.
  * Ván đang chơi trong phòng vẫn tiếp tục như một ván thường.
  */
-export async function endStream(userId: string, streamId: string): Promise<void> {
+export async function endStream(
+  userId: string,
+  streamId: string,
+): Promise<void> {
   assertStreamId(streamId);
   const [stream] = await db
     .select({ hostId: streams.hostId, status: streams.status })
     .from(streams)
     .where(eq(streams.id, streamId));
-  if (!stream) throw new GameError("not_found", "Không tìm thấy phòng livestream.", 404);
+  if (!stream)
+    throw new GameError("not_found", "Không tìm thấy phòng livestream.", 404);
   if (stream.hostId !== userId) {
     throw new GameError("forbidden", "Chỉ host mới đóng được phòng.", 403);
   }
@@ -189,7 +214,10 @@ export async function listLiveStreams(): Promise<StreamSummary[]> {
     .select()
     .from(streams)
     .where(
-      and(eq(streams.status, "live"), gt(streams.hostSeenMs, now - STREAM_HOST_FRESH_MS)),
+      and(
+        eq(streams.status, "live"),
+        gt(streams.hostSeenMs, now - STREAM_HOST_FRESH_MS),
+      ),
     )
     .orderBy(desc(streams.startedAtMs))
     .limit(50);
@@ -218,8 +246,12 @@ export async function getStreamView(
   assertStreamId(streamId);
   const now = await dbNowMs(db);
 
-  const [found] = await db.select().from(streams).where(eq(streams.id, streamId));
-  if (!found) throw new GameError("not_found", "Không tìm thấy phòng livestream.", 404);
+  const [found] = await db
+    .select()
+    .from(streams)
+    .where(eq(streams.id, streamId));
+  if (!found)
+    throw new GameError("not_found", "Không tìm thấy phòng livestream.", 404);
   let row = found;
 
   const live = row.status === "live";
@@ -236,7 +268,10 @@ export async function getStreamView(
 
   const viewerCount = (await countViewers([row.id], now)).get(row.id) ?? 0;
   if (viewerCount > row.peakViewers) {
-    await db.update(streams).set({ peakViewers: viewerCount }).where(eq(streams.id, row.id));
+    await db
+      .update(streams)
+      .set({ peakViewers: viewerCount })
+      .where(eq(streams.id, row.id));
   }
 
   let currentGameStatus: GameStatus | null = null;
@@ -250,7 +285,15 @@ export async function getStreamView(
 
   const hosts = await loadHosts([row.hostId]);
   const host = hosts.get(row.hostId);
-  if (!host) throw new GameError("not_found", "Không tìm thấy phòng livestream.", 404);
+  if (!host)
+    throw new GameError("not_found", "Không tìm thấy phòng livestream.", 404);
+
+  const playRequests =
+    isHost && live ? await loadPlayRequests(row.id, now) : [];
+  const requested =
+    !isHost && live && viewerId !== null
+      ? await hasPendingRequest(row.id, viewerId, now)
+      : false;
 
   return {
     ...toSummary(row, host, viewerCount),
@@ -258,6 +301,7 @@ export async function getStreamView(
     hostOnline: now - row.hostSeenMs <= STREAM_HOST_FRESH_MS,
     currentGameStatus,
     serverNowMs: now,
-    viewer: { userId: viewerId, isHost },
+    viewer: { userId: viewerId, isHost, requested },
+    playRequests,
   };
 }

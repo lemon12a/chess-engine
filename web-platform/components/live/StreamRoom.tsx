@@ -1,5 +1,9 @@
 "use client";
 import { StreamChat } from "@/components/live/StreamChat";
+import {
+  HostRequests,
+  RequestPlayButton,
+} from "@/components/live/PlayRequests";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -94,9 +98,17 @@ export function StreamRoom({ streamId }: { streamId: string }) {
     );
   }
 
-  // Cột bên phải: chat (commit sau thêm khung yêu cầu chơi phía trên).
+  // Cột bên phải: yêu cầu chơi (host thấy danh sách, người xem thấy nút xin) và chat.
+  // Khi ván mời đang chờ thì ẩn nút xin chơi; người được mời bấm "Tham gia ván" ở bàn cờ.
   const sidebar = (
     <Stack gap="sm" style={{ flex: "1 1 300px", maxWidth: 360, minWidth: 0 }}>
+      {live ? (
+        stream.viewer.isHost ? (
+          <HostRequests stream={stream} onChanged={refresh} />
+        ) : stream.currentGameStatus !== "waiting" ? (
+          <RequestPlayButton stream={stream} onChanged={refresh} />
+        ) : null
+      ) : null}
       <StreamChat streamId={stream.id} live={live} />
     </Stack>
   );

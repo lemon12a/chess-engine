@@ -77,6 +77,12 @@ export const games = pgTable(
     isPublic: boolean("is_public").default(true).notNull(),
     /** Khán giả thấy ván trễ chừng này mili giây (người chơi không bị trễ). */
     spectatorDelayMs: integer("spectator_delay_ms").default(10000).notNull(),
+    /** Ván tạo trong phòng livestream. Cột thường, không khoá ngoại, để tránh khoá ngoại vòng với streams. */
+    streamId: uuid("stream_id"),
+    /** Thách đấu chỉ người này nhận được (host mời một người xem). */
+    reservedForUserId: text("reserved_for_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
 
     // ---- Trạng thái ván ----
     plyCount: integer("ply_count").default(0).notNull(),
@@ -107,6 +113,7 @@ export const games = pgTable(
     index("games_status_idx").on(table.status),
     index("games_white_player_idx").on(table.whitePlayerId),
     index("games_black_player_idx").on(table.blackPlayerId),
+    index("games_stream_idx").on(table.streamId),
   ],
 );
 
