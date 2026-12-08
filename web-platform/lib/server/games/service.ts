@@ -1,16 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
-import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { db, games, moves, ratings, user } from "@/db/client";
-import {
-  ABANDON_MS,
-  CLOCK_START_PLY,
-  DEFAULT_RATING,
-  DEFAULT_SPECTATOR_DELAY_MS,
-  HEARTBEAT_WRITE_MS,
-  LOBBY_FRESH_MS,
-  RATING_CATEGORY,
-  WAITING_EXPIRE_MS,
-} from "@/lib/chess/constants";
 import {
   activeSide,
   applyMoveToClock,
@@ -24,8 +12,17 @@ import {
   type Side,
   type Termination,
 } from "@/lib/chess/clock";
+import {
+  ABANDON_MS,
+  CLOCK_START_PLY,
+  DEFAULT_RATING,
+  DEFAULT_SPECTATOR_DELAY_MS,
+  HEARTBEAT_WRITE_MS,
+  LOBBY_FRESH_MS,
+  RATING_CATEGORY,
+  WAITING_EXPIRE_MS,
+} from "@/lib/chess/constants";
 import { computeElo } from "@/lib/chess/elo";
-import { GameError } from "@/lib/server/errors";
 import { displayName } from "@/lib/chess/names";
 import {
   buildPgn,
@@ -35,8 +32,11 @@ import {
   timeoutOutcome,
   type Outcome,
 } from "@/lib/chess/rules";
-import { dbNowMs, type Tx } from "@/lib/server/time";
 import { formatTimeControl, ratingCategoryFor } from "@/lib/chess/timeControls";
+import { GameError } from "@/lib/server/errors";
+import { dbNowMs, type Tx } from "@/lib/server/time";
+import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type {
   GameStatus,
   GameView,
@@ -45,133 +45,134 @@ import type {
   OpenChallenge,
   PlayerInfo,
 } from "../../types/types";
+import { GameRow, GamePatch, clockColumns, ensureRating, clockStateOf, assertGameId, lockGame, sideOfUser, loadSans, lockUsers, findOngoingGameId, abortWaitingGamesOf, seenColumn, touchRow, Reader } from "./shared";
 
-type Db = typeof db;
-type Reader = Pick<Db, "select">;
-export type GameRow = typeof games.$inferSelect;
-type GamePatch = Partial<typeof games.$inferInsert>;
+// type Db = typeof db;
+// type Reader = Pick<Db, "select">;
+// export type GameRow = typeof games.$inferSelect;
+// type GamePatch = Partial<typeof games.$inferInsert>;
 
-// ---------------------------------------------------------------------------
-// Tiện ích nhỏ
-// ---------------------------------------------------------------------------
+// // ---------------------------------------------------------------------------
+// // Tiện ích nhỏ
+// // ---------------------------------------------------------------------------
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// const UUID_RE =
+//   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function assertGameId(id: string) {
-  if (!UUID_RE.test(id))
-    throw new GameError("not_found", "Không tìm thấy ván cờ.", 404);
-}
+// function assertGameId(id: string) {
+//   if (!UUID_RE.test(id))
+//     throw new GameError("not_found", "Không tìm thấy ván cờ.", 404);
+// }
 
-export function sideOfUser(game: GameRow, userId: string | null): Side | null {
-  if (!userId) return null;
-  if (game.whitePlayerId === userId) return "w";
-  if (game.blackPlayerId === userId) return "b";
-  return null;
-}
+// export function sideOfUser(game: GameRow, userId: string | null): Side | null {
+//   if (!userId) return null;
+//   if (game.whitePlayerId === userId) return "w";
+//   if (game.blackPlayerId === userId) return "b";
+//   return null;
+// }
 
-export function clockStateOf(
-  game: GameRow,
-  plyCount = game.plyCount,
-): ClockState {
-  return {
-    plyCount,
-    remainingMs: { w: game.whiteMs, b: game.blackMs },
-    clockAtMs: game.clockAtMs,
-    seenMs: { w: game.whiteSeenMs, b: game.blackSeenMs },
-    budgetMs: { w: game.whiteBudgetMs, b: game.blackBudgetMs },
-  };
-}
+// export function clockStateOf(
+//   game: GameRow,
+//   plyCount = game.plyCount,
+// ): ClockState {
+//   return {
+//     plyCount,
+//     remainingMs: { w: game.whiteMs, b: game.blackMs },
+//     clockAtMs: game.clockAtMs,
+//     seenMs: { w: game.whiteSeenMs, b: game.blackSeenMs },
+//     budgetMs: { w: game.whiteBudgetMs, b: game.blackBudgetMs },
+//   };
+// }
 
-function clockColumns(state: ClockState): GamePatch {
-  return {
-    whiteMs: Math.max(0, Math.round(state.remainingMs.w)),
-    blackMs: Math.max(0, Math.round(state.remainingMs.b)),
-    clockAtMs: state.clockAtMs,
-    whiteBudgetMs: Math.max(0, Math.round(state.budgetMs.w)),
-    blackBudgetMs: Math.max(0, Math.round(state.budgetMs.b)),
-  };
-}
+// function clockColumns(state: ClockState): GamePatch {
+//   return {
+//     whiteMs: Math.max(0, Math.round(state.remainingMs.w)),
+//     blackMs: Math.max(0, Math.round(state.remainingMs.b)),
+//     clockAtMs: state.clockAtMs,
+//     whiteBudgetMs: Math.max(0, Math.round(state.budgetMs.w)),
+//     blackBudgetMs: Math.max(0, Math.round(state.budgetMs.b)),
+//   };
+// }
 
-const seenColumn = (side: Side, now: number): GamePatch =>
-  side === "w" ? { whiteSeenMs: now } : { blackSeenMs: now };
+// const seenColumn = (side: Side, now: number): GamePatch =>
+//   side === "w" ? { whiteSeenMs: now } : { blackSeenMs: now };
 
-async function lockGame(tx: Tx, id: string): Promise<GameRow | undefined> {
-  const [row] = await tx
-    .select()
-    .from(games)
-    .where(eq(games.id, id))
-    .for("update");
-  return row;
-}
+// async function lockGame(tx: Tx, id: string): Promise<GameRow | undefined> {
+//   const [row] = await tx
+//     .select()
+//     .from(games)
+//     .where(eq(games.id, id))
+//     .for("update");
+//   return row;
+// }
 
-async function loadSans(exec: Reader, gameId: string): Promise<string[]> {
-  const rows = await exec
-    .select({ san: moves.san })
-    .from(moves)
-    .where(eq(moves.gameId, gameId))
-    .orderBy(asc(moves.ply));
-  return rows.map((row) => row.san);
-}
+// async function loadSans(exec: Reader, gameId: string): Promise<string[]> {
+//   const rows = await exec
+//     .select({ san: moves.san })
+//     .from(moves)
+//     .where(eq(moves.gameId, gameId))
+//     .orderBy(asc(moves.ply));
+//   return rows.map((row) => row.san);
+// }
 
-/**
- * Khoá theo người dùng trong suốt giao dịch, để hai luồng khác nhau (nhận thách
- * đấu, ghép trận) không cùng đưa một người vào hai ván. Luôn khoá theo thứ tự
- * id để không bị kẹt chéo.
- */
-export async function lockUsers(tx: Tx, ids: string[]) {
-  for (const id of [...new Set(ids)].sort()) {
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${id}))`);
-  }
-}
+// /**
+//  * Khoá theo người dùng trong suốt giao dịch, để hai luồng khác nhau (nhận thách
+//  * đấu, ghép trận) không cùng đưa một người vào hai ván. Luôn khoá theo thứ tự
+//  * id để không bị kẹt chéo.
+//  */
+// export async function lockUsers(tx: Tx, ids: string[]) {
+//   for (const id of [...new Set(ids)].sort()) {
+//     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${id}))`);
+//   }
+// }
 
-export async function findOngoingGameId(
-  exec: Reader,
-  userId: string,
-): Promise<string | null> {
-  const [row] = await exec
-    .select({ id: games.id })
-    .from(games)
-    .where(
-      and(
-        eq(games.status, "ongoing"),
-        or(eq(games.whitePlayerId, userId), eq(games.blackPlayerId, userId)),
-      ),
-    )
-    .limit(1);
-  return row?.id ?? null;
-}
+// export async function findOngoingGameId(
+//   exec: Reader,
+//   userId: string,
+// ): Promise<string | null> {
+//   const [row] = await exec
+//     .select({ id: games.id })
+//     .from(games)
+//     .where(
+//       and(
+//         eq(games.status, "ongoing"),
+//         or(eq(games.whitePlayerId, userId), eq(games.blackPlayerId, userId)),
+//       ),
+//     )
+//     .limit(1);
+//   return row?.id ?? null;
+// }
 
-export async function ensureRating(
-  tx: Tx,
-  userId: string,
-  category = RATING_CATEGORY,
-) {
-  await tx.insert(ratings).values({ userId, category }).onConflictDoNothing();
-  const [row] = await tx
-    .select()
-    .from(ratings)
-    .where(and(eq(ratings.userId, userId), eq(ratings.category, category)));
-  return row;
-}
+// export async function ensureRating(
+//   tx: Tx,
+//   userId: string,
+//   category = RATING_CATEGORY,
+// ) {
+//   await tx.insert(ratings).values({ userId, category }).onConflictDoNothing();
+//   const [row] = await tx
+//     .select()
+//     .from(ratings)
+//     .where(and(eq(ratings.userId, userId), eq(ratings.category, category)));
+//   return row;
+// }
 
-export async function abortWaitingGamesOf(tx: Tx, userId: string, now: number) {
-  await tx
-    .update(games)
-    .set({
-      status: "aborted",
-      result: "aborted",
-      reason: "aborted",
-      endedAtMs: now,
-      finishedAt: new Date(),
-    })
-    .where(
-      and(
-        eq(games.status, "waiting"),
-        or(eq(games.whitePlayerId, userId), eq(games.blackPlayerId, userId)),
-      ),
-    );
-}
+// export async function abortWaitingGamesOf(tx: Tx, userId: string, now: number) {
+//   await tx
+//     .update(games)
+//     .set({
+//       status: "aborted",
+//       result: "aborted",
+//       reason: "aborted",
+//       endedAtMs: now,
+//       finishedAt: new Date(),
+//     })
+//     .where(
+//       and(
+//         eq(games.status, "waiting"),
+//         or(eq(games.whitePlayerId, userId), eq(games.blackPlayerId, userId)),
+//       ),
+//     );
+// }
 
 // ---------------------------------------------------------------------------
 // Kết thúc ván (nơi DUY NHẤT cập nhật Elo)
@@ -327,20 +328,20 @@ async function endByTermination(
   await finishGame(tx, game, sans, outcome, now, clock);
 }
 
-/** Ghi tín hiệu sống của `side` và chốt đồng hồ (để phần mất kết nối được tính đúng). */
-async function touchRow(
-  tx: Tx,
-  game: GameRow,
-  side: Side,
-  plyCount: number,
-  now: number,
-) {
-  const settled = settleClock(clockStateOf(game, plyCount), now);
-  await tx
-    .update(games)
-    .set({ ...clockColumns(settled), ...seenColumn(side, now) })
-    .where(eq(games.id, game.id));
-}
+// /** Ghi tín hiệu sống của `side` và chốt đồng hồ (để phần mất kết nối được tính đúng). */
+// async function touchRow(
+//   tx: Tx,
+//   game: GameRow,
+//   side: Side,
+//   plyCount: number,
+//   now: number,
+// ) {
+//   const settled = settleClock(clockStateOf(game, plyCount), now);
+//   await tx
+//     .update(games)
+//     .set({ ...clockColumns(settled), ...seenColumn(side, now) })
+//     .where(eq(games.id, game.id));
+// }
 
 // ---------------------------------------------------------------------------
 // Khung chạy cho mọi thao tác của người chơi trong ván đang diễn ra
