@@ -1,4 +1,4 @@
-import { getSessionUser, respond } from "@/lib/game/http";
+import { getSessionUser, respond } from "@/lib/server/http";
 import { getMe } from "@/lib/game/service";
 import type { MeInfo } from "@/lib/types/types";
 

@@ -25,7 +25,7 @@ import {
   type Termination,
 } from "@/lib/chess/clock";
 import { computeElo } from "@/lib/chess/elo";
-import { GameError } from "./errors";
+import { GameError } from "@/lib/server/errors";
 import { displayName } from "@/lib/chess/names";
 import {
   buildPgn,
@@ -35,7 +35,7 @@ import {
   timeoutOutcome,
   type Outcome,
 } from "@/lib/chess/rules";
-import { dbNowMs, type Tx } from "./time";
+import { dbNowMs, type Tx } from "@/lib/server/time";
 import { formatTimeControl, ratingCategoryFor } from "@/lib/chess/timeControls";
 import type {
   GameStatus,
