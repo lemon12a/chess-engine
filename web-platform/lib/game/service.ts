@@ -10,7 +10,7 @@ import {
   LOBBY_FRESH_MS,
   RATING_CATEGORY,
   WAITING_EXPIRE_MS,
-} from "./constants";
+} from "@/lib/chess/constants";
 import {
   activeSide,
   applyMoveToClock,
@@ -23,10 +23,10 @@ import {
   type ClockState,
   type Side,
   type Termination,
-} from "./clock";
-import { computeElo } from "./elo";
+} from "@/lib/chess/clock";
+import { computeElo } from "@/lib/chess/elo";
 import { GameError } from "./errors";
-import { displayName } from "./names";
+import { displayName } from "@/lib/chess/names";
 import {
   buildPgn,
   normalizeOutcome,
@@ -34,9 +34,9 @@ import {
   replay,
   timeoutOutcome,
   type Outcome,
-} from "./rules";
+} from "@/lib/chess/rules";
 import { dbNowMs, type Tx } from "./time";
-import { formatTimeControl, ratingCategoryFor } from "./timeControls";
+import { formatTimeControl, ratingCategoryFor } from "@/lib/chess/timeControls";
 import type {
   GameStatus,
   GameView,

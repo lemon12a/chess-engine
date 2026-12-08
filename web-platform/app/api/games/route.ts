@@ -1,7 +1,7 @@
 import { GameError } from "@/lib/game/errors";
 import { readJson, requireUser, respond, str } from "@/lib/game/http";
 import { createChallenge, listOpenChallenges } from "@/lib/game/service";
-import { getTimeControl } from "@/lib/game/timeControls";
+import { getTimeControl } from "@/lib/chess/timeControls";
 
 export const dynamic = "force-dynamic";
 

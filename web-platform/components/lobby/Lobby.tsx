@@ -25,7 +25,7 @@ import {
   DEFAULT_TIME_CONTROL_ID,
   TIME_CONTROLS,
   getTimeControl,
-} from "@/lib/game/timeControls";
+} from "@/lib/chess/timeControls";
 import type { MeInfo, OpenChallenge } from "@/lib/types/types";
 
 type ColorChoice = "w" | "b" | "random";
