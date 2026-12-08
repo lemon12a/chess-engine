@@ -1,5 +1,5 @@
 import { Container } from "@mantine/core";
-import { ChessBoard } from "@/components/ChessBoard";
+import { ChessBoard } from "@/components/ai-game/ChessBoard";
 import { getLevel } from "@/lib/levels";
 
 export default async function PlayPage({
