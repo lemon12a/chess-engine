@@ -23,11 +23,17 @@ WEB_MODEL_PATH = SCRIPT_DIR.parent / "results" / "web_model" / "pretrained_liche
 DEFAULT_SIMULATIONS = int(os.environ.get("CHESS_AI_SIMULATIONS", "200"))
 MAX_SIMULATIONS = 800  # chặn client gửi số quá lớn làm treo server
 
+ALLOWED_ORIGINS = [
+    o.strip()
+    for o in os.environ.get("CHESS_AI_ALLOWED_ORIGINS", "http://localhost:3000").split(",")
+    if o.strip()
+]
+
 app = FastAPI(title="Chess AI Service")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )
