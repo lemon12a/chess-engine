@@ -3,7 +3,7 @@ import { GameError } from "../errors";
 import {
   parseChatBody,
   parseStreamInput,
-} from "../../server/streams/streamInput";
+} from "../streamInput";
 
 describe("parseStreamInput", () => {
   it("chuẩn hoá tên và dùng giá trị mặc định", () => {

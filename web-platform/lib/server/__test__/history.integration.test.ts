@@ -17,14 +17,14 @@ vi.mock("@/db/client", async () => {
 });
 
 import { db, games, user } from "@/db/client";
-import { createAiGame, saveAiGame } from "../aiGames";
+import { createAiGame, saveAiGame } from "../../game/aiGames";
 import { getReplay, listHistory } from "../history";
 import {
   createChallenge,
   getGameView,
   joinGame,
   makeMove,
-} from "../../server/games/service";
+} from "../games/service";
 
 let counter = 0;
 async function newUser(name = "Người chơi") {
