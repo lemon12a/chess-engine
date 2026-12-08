@@ -18,7 +18,7 @@ import {
   Tabs,
   Text,
 } from "@mantine/core";
-import { SetupCard } from "@/components/SetupCard";
+import { SetupCard } from "@/components/lobby/SetupCard";
 import { ensureSession } from "@/lib/auth-client";
 import { ApiError, gameApi, matchApi } from "@/lib/game/api";
 import {

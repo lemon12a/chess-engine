@@ -4,7 +4,7 @@ import {
   MantineProvider,
   mantineHtmlProps,
 } from "@mantine/core";
-import { Header } from "@/components/Header";
+import { Header } from "@/components/layout/Header";
 import { theme } from "@/lib/theme";
 
 export const metadata = {
