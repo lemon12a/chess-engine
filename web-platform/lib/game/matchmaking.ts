@@ -15,7 +15,7 @@ import {
 } from "./service";
 import { dbNowMs } from "./time";
 import { getTimeControl, ratingCategoryFor } from "./timeControls";
-import type { MatchStatus } from "./types";
+import type { MatchStatus } from "../types/types";
 
 /** Phạm vi chênh lệch Elo được chấp nhận sau khi đã chờ `waitedMs`. */
 export function matchWindow(waitedMs: number): number {
@@ -23,17 +23,26 @@ export function matchWindow(waitedMs: number): number {
   return Math.min(max, base + step * Math.floor(waitedMs / intervalMs));
 }
 
-export async function joinQueue(userId: string, timeControlId: string): Promise<void> {
+export async function joinQueue(
+  userId: string,
+  timeControlId: string,
+): Promise<void> {
   const timeControl = getTimeControl(timeControlId);
-  if (!timeControl) throw new GameError("bad_request", "Thể thức không hợp lệ.");
+  if (!timeControl)
+    throw new GameError("bad_request", "Thể thức không hợp lệ.");
 
   await db.transaction(async (tx) => {
     await lockUsers(tx, [userId]);
     const active = await findOngoingGameId(tx, userId);
     if (active) {
-      throw new GameError("already_in_game", "Bạn đang có một ván chưa kết thúc.", 409, {
-        gameId: active,
-      });
+      throw new GameError(
+        "already_in_game",
+        "Bạn đang có một ván chưa kết thúc.",
+        409,
+        {
+          gameId: active,
+        },
+      );
     }
     const now = await dbNowMs(tx);
     await abortWaitingGamesOf(tx, userId, now); // đã tìm trận thì bỏ thách đấu đang chờ
@@ -105,9 +114,15 @@ export async function queueStatus(userId: string): Promise<MatchStatus> {
 
     let best: (typeof candidates)[number] | null = null;
     for (const candidate of candidates) {
-      const allowed = Math.max(matchWindow(waitedMs), matchWindow(now - candidate.joinedAtMs));
+      const allowed = Math.max(
+        matchWindow(waitedMs),
+        matchWindow(now - candidate.joinedAtMs),
+      );
       const gap = Math.abs(candidate.rating - mine.rating);
-      if (gap <= allowed && (!best || gap < Math.abs(best.rating - mine.rating))) {
+      if (
+        gap <= allowed &&
+        (!best || gap < Math.abs(best.rating - mine.rating))
+      ) {
         best = candidate;
       }
     }

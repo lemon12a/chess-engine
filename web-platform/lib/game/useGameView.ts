@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, gameApi } from "./api";
-import type { GameView } from "./types";
+import type { GameView } from "../types/types";
 
 interface State {
   view: GameView | null;
@@ -47,7 +47,8 @@ export function useGameView(gameId: string) {
     function schedule() {
       if (cancelled) return;
       const view = viewRef.current;
-      if (view && (view.status === "finished" || view.status === "aborted")) return;
+      if (view && (view.status === "finished" || view.status === "aborted"))
+        return;
       const delay =
         view?.status === "waiting"
           ? POLL_WAITING_MS

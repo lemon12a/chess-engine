@@ -12,7 +12,7 @@ import {
 } from "@mantine/core";
 import { ensureSession } from "@/lib/auth-client";
 import { liveApi } from "@/lib/game/api";
-import type { StreamView } from "@/lib/game/streamTypes";
+import type { StreamView } from "@/lib/types/streamTypes";
 import {
   DEFAULT_TIME_CONTROL_ID,
   TIME_CONTROLS,

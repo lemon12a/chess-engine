@@ -26,7 +26,7 @@ import {
   TIME_CONTROLS,
   getTimeControl,
 } from "@/lib/game/timeControls";
-import type { MeInfo, OpenChallenge } from "@/lib/game/types";
+import type { MeInfo, OpenChallenge } from "@/lib/types/types";
 
 type ColorChoice = "w" | "b" | "random";
 
@@ -165,7 +165,12 @@ export function Lobby() {
 
   const createChallenge = () =>
     withSession(async () => {
-      const id = await gameApi.create({ timeControlId: tcId, color, rated, isPublic });
+      const id = await gameApi.create({
+        timeControlId: tcId,
+        color,
+        rated,
+        isPublic,
+      });
       router.push(`/game/${id}`);
     });
 
@@ -191,13 +196,21 @@ export function Lobby() {
       </Group>
 
       {me?.activeGameId ? (
-        <Alert color="brand" variant="light" title="Bạn đang có một ván chưa kết thúc">
+        <Alert
+          color="brand"
+          variant="light"
+          title="Bạn đang có một ván chưa kết thúc"
+        >
           <Button component={Link} href={`/game/${me.activeGameId}`} size="xs">
             Quay lại ván cờ
           </Button>
         </Alert>
       ) : me?.waitingGameId ? (
-        <Alert color="brand" variant="light" title="Bạn có một thách đấu đang chờ">
+        <Alert
+          color="brand"
+          variant="light"
+          title="Bạn có một thách đấu đang chờ"
+        >
           <Button component={Link} href={`/game/${me.waitingGameId}`} size="xs">
             Xem thách đấu
           </Button>
@@ -205,7 +218,12 @@ export function Lobby() {
       ) : null}
 
       {error ? (
-        <Alert color="red" variant="light" withCloseButton onClose={() => setError(null)}>
+        <Alert
+          color="red"
+          variant="light"
+          withCloseButton
+          onClose={() => setError(null)}
+        >
           {error}
         </Alert>
       ) : null}
@@ -233,14 +251,18 @@ export function Lobby() {
                         Chênh lệch Elo cho phép: ±{progress.windowElo}
                       </Text>
                     ) : null}
-                    <Button variant="default" onClick={() => void cancelSearch()}>
+                    <Button
+                      variant="default"
+                      onClick={() => void cancelSearch()}
+                    >
                       Hủy tìm trận
                     </Button>
                   </Stack>
                 ) : (
                   <>
                     <Text size="sm" c="dimmed">
-                      Ván xếp hạng, tính vào Elo. Hệ thống ghép bạn với người có Elo gần nhất.
+                      Ván xếp hạng, tính vào Elo. Hệ thống ghép bạn với người có
+                      Elo gần nhất.
                     </Text>
                     <SimpleGrid cols={{ base: 2, xs: 3 }} spacing="xs">
                       {TIME_CONTROLS.map((tc) => (
@@ -300,13 +322,17 @@ export function Lobby() {
                   checked={rated}
                   onChange={(event) => setRated(event.currentTarget.checked)}
                   label="Tính vào Elo"
-                  description={rated ? "Ván xếp hạng" : "Ván giao hữu, không đổi Elo"}
+                  description={
+                    rated ? "Ván xếp hạng" : "Ván giao hữu, không đổi Elo"
+                  }
                 />
                 <Switch
                   checked={isPublic}
                   onChange={(event) => setIsPublic(event.currentTarget.checked)}
                   label="Hiện trên sảnh"
-                  description={isPublic ? "Ai cũng nhận được" : "Chỉ người có đường dẫn"}
+                  description={
+                    isPublic ? "Ai cũng nhận được" : "Chỉ người có đường dẫn"
+                  }
                 />
                 <Button loading={busy} onClick={() => void createChallenge()}>
                   Tạo thách đấu
@@ -319,7 +345,8 @@ export function Lobby() {
                 <Text fw={600}>Thách đấu đang mở</Text>
                 {challenges.length === 0 ? (
                   <Text size="sm" c="dimmed">
-                    Chưa có ai đang chờ. Hãy tạo một thách đấu hoặc ghép trận nhanh.
+                    Chưa có ai đang chờ. Hãy tạo một thách đấu hoặc ghép trận
+                    nhanh.
                   </Text>
                 ) : (
                   challenges.map((challenge) => (

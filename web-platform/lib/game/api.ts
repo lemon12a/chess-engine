@@ -1,12 +1,16 @@
-import type { HistoryFilter, HistoryPage } from "./historyTypes";
-import type { StreamMessage, StreamSummary, StreamView } from "./streamTypes";
+import type { HistoryFilter, HistoryPage } from "../types/historyTypes";
+import type {
+  StreamMessage,
+  StreamSummary,
+  StreamView,
+} from "../types/streamTypes";
 import type {
   GameView,
   LiveGameSummary,
   MatchStatus,
   MeInfo,
   OpenChallenge,
-} from "./types";
+} from "../types/types";
 
 // Code chạy trong trình duyệt: chỉ import kiểu, không import gì của server.
 

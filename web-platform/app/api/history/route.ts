@@ -1,6 +1,6 @@
 import { getSessionUser, respond } from "@/lib/game/http";
 import { listHistory } from "@/lib/game/history";
-import type { HistoryFilter, HistoryPage } from "@/lib/game/historyTypes";
+import type { HistoryFilter, HistoryPage } from "@/lib/types/historyTypes";
 
 export const dynamic = "force-dynamic";
 

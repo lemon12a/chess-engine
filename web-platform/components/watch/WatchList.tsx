@@ -4,11 +4,17 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge, Button, Group, Paper, Stack, Text } from "@mantine/core";
 import { gameApi } from "@/lib/game/api";
-import type { LiveGameSummary } from "@/lib/game/types";
+import type { LiveGameSummary } from "@/lib/types/types";
 
 type Player = LiveGameSummary["white"];
 
-function PlayerLine({ player, fallback }: { player: Player; fallback: string }) {
+function PlayerLine({
+  player,
+  fallback,
+}: {
+  player: Player;
+  fallback: string;
+}) {
   return (
     <Text size="sm" fw={600} truncate>
       {player?.name ?? fallback}{" "}
@@ -52,7 +58,8 @@ export function WatchList() {
     return (
       <Paper withBorder p="lg" radius="md" bg="dark.6">
         <Text size="sm" c="dimmed">
-          Hiện chưa có ván nào đang diễn ra. Ván mới sẽ hiện ở đây ngay khi bắt đầu.
+          Hiện chưa có ván nào đang diễn ra. Ván mới sẽ hiện ở đây ngay khi bắt
+          đầu.
         </Text>
       </Paper>
     );
@@ -69,7 +76,11 @@ export function WatchList() {
                 <Badge variant="light" size="sm">
                   {game.timeControl}
                 </Badge>
-                <Badge variant="light" size="sm" color={game.rated ? "brand" : "gray"}>
+                <Badge
+                  variant="light"
+                  size="sm"
+                  color={game.rated ? "brand" : "gray"}
+                >
                   {game.rated ? "Xếp hạng" : "Giao hữu"}
                 </Badge>
                 <Text size="xs" c="dimmed">
@@ -77,7 +88,12 @@ export function WatchList() {
                 </Text>
               </Group>
             </Stack>
-            <Button component={Link} href={`/game/${game.id}`} size="xs" variant="light">
+            <Button
+              component={Link}
+              href={`/game/${game.id}`}
+              size="xs"
+              variant="light"
+            >
               Xem
             </Button>
           </Group>

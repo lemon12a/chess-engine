@@ -1,5 +1,5 @@
 import type { Side } from "./clock";
-import type { GameView, PlayerInfo } from "./types";
+import type { GameView, PlayerInfo } from "../types/types";
 
 export interface ResultDescription {
   title: string;
@@ -9,7 +9,8 @@ export interface ResultDescription {
   elo: string | null;
 }
 
-const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "±0");
+const signed = (n: number) =>
+  n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "±0";
 
 function eloLine(view: GameView): string | null {
   const line = (player: PlayerInfo | null) =>
@@ -30,7 +31,9 @@ export function describeResult(view: GameView): ResultDescription | null {
 
   const me = view.viewer.side;
   const nameOf = (side: Side) =>
-    me === side ? "Bạn" : ((side === "w" ? view.white : view.black)?.name ?? "Đối thủ");
+    me === side
+      ? "Bạn"
+      : ((side === "w" ? view.white : view.black)?.name ?? "Đối thủ");
   const startedWithBoth = Boolean(view.white && view.black);
 
   if (view.status === "aborted") {

@@ -12,15 +12,18 @@ import {
   type HistoryKind,
   type HistoryOutcome,
   type ReplayData,
-} from "./historyTypes";
+} from "../types/historyTypes";
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const AI_OPPONENT = { name: "ChessNet AI", isGuest: false };
 const LEFT_GUEST = { name: "Khách đã rời", isGuest: true };
 
 type Person = { name: string; isGuest: boolean };
 
-async function loadPeople(ids: (string | null)[]): Promise<Map<string, Person>> {
+async function loadPeople(
+  ids: (string | null)[],
+): Promise<Map<string, Person>> {
   const realIds = [...new Set(ids.filter((id): id is string => Boolean(id)))];
   const map = new Map<string, Person>();
   if (realIds.length === 0) return map;
@@ -29,12 +32,18 @@ async function loadPeople(ids: (string | null)[]): Promise<Map<string, Person>> 
     .from(user)
     .where(inArray(user.id, realIds));
   for (const row of rows) {
-    map.set(row.id, { name: displayName(row), isGuest: Boolean(row.isAnonymous) });
+    map.set(row.id, {
+      name: displayName(row),
+      isGuest: Boolean(row.isAnonymous),
+    });
   }
   return map;
 }
 
-function outcomeFor(result: GameResult | null, myColor: "w" | "b"): HistoryOutcome {
+function outcomeFor(
+  result: GameResult | null,
+  myColor: "w" | "b",
+): HistoryOutcome {
   if (result === "draw") return "draw";
   if (result === "white") return myColor === "w" ? "win" : "loss";
   if (result === "black") return myColor === "b" ? "win" : "loss";
@@ -63,9 +72,15 @@ export async function listHistory(
           .from(games)
           .where(
             and(
-              or(eq(games.whitePlayerId, userId), eq(games.blackPlayerId, userId)),
+              or(
+                eq(games.whitePlayerId, userId),
+                eq(games.blackPlayerId, userId),
+              ),
               // Bỏ các thách đấu bị hủy khi chưa ai đi nước nào.
-              or(eq(games.status, "finished"), and(eq(games.status, "aborted"), gt(games.plyCount, 0))),
+              or(
+                eq(games.status, "finished"),
+                and(eq(games.status, "aborted"), gt(games.plyCount, 0)),
+              ),
             ),
           )
           .orderBy(desc(games.finishedAt))
@@ -89,16 +104,22 @@ export async function listHistory(
 
   for (const game of pvpRows) {
     const myColor = game.whitePlayerId === userId ? "w" : "b";
-    const opponentId = myColor === "w" ? game.blackPlayerId : game.whitePlayerId;
+    const opponentId =
+      myColor === "w" ? game.blackPlayerId : game.whitePlayerId;
     const at = (game.finishedAt ?? game.createdAt).getTime();
-    const before = myColor === "w" ? game.whiteRatingBefore : game.blackRatingBefore;
-    const after = myColor === "w" ? game.whiteRatingAfter : game.blackRatingAfter;
+    const before =
+      myColor === "w" ? game.whiteRatingBefore : game.blackRatingBefore;
+    const after =
+      myColor === "w" ? game.whiteRatingAfter : game.blackRatingAfter;
     entries.push({
       at,
       item: {
         kind: "pvp",
         id: game.id,
-        outcome: game.status === "aborted" ? "aborted" : outcomeFor(game.result, myColor),
+        outcome:
+          game.status === "aborted"
+            ? "aborted"
+            : outcomeFor(game.result, myColor),
         reason: game.reason,
         myColor,
         opponent: (opponentId && people.get(opponentId)) || LEFT_GUEST,
@@ -120,7 +141,9 @@ export async function listHistory(
         kind: "ai",
         id: game.id,
         outcome:
-          game.status === "ongoing" ? "unfinished" : outcomeFor(game.result, game.humanColor),
+          game.status === "ongoing"
+            ? "unfinished"
+            : outcomeFor(game.result, game.humanColor),
         reason: game.reason,
         myColor: game.humanColor,
         opponent: AI_OPPONENT,
@@ -157,7 +180,10 @@ export async function getReplay(
   return kind === "ai" ? getAiReplay(id, viewerId) : getPvpReplay(id, viewerId);
 }
 
-async function getAiReplay(id: string, viewerId: string | null): Promise<ReplayData | null> {
+async function getAiReplay(
+  id: string,
+  viewerId: string | null,
+): Promise<ReplayData | null> {
   if (!viewerId) return null;
   const [game] = await db.select().from(aiGames).where(eq(aiGames.id, id));
   if (!game || game.userId !== viewerId) return null;
@@ -183,7 +209,10 @@ async function getAiReplay(id: string, viewerId: string | null): Promise<ReplayD
   };
 }
 
-async function getPvpReplay(id: string, viewerId: string | null): Promise<ReplayData | null> {
+async function getPvpReplay(
+  id: string,
+  viewerId: string | null,
+): Promise<ReplayData | null> {
   const [game] = await db.select().from(games).where(eq(games.id, id));
   if (!game) return null;
   if (game.status !== "finished" && game.status !== "aborted") return null;

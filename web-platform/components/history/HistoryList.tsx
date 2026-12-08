@@ -15,7 +15,7 @@ import {
   Text,
 } from "@mantine/core";
 import { historyApi } from "@/lib/game/api";
-import type { HistoryFilter, HistoryItem } from "@/lib/game/historyTypes";
+import type { HistoryFilter, HistoryItem } from "@/lib/types/historyTypes";
 import {
   OUTCOME_COLOR,
   OUTCOME_LABEL,
@@ -32,7 +32,10 @@ function HistoryRow({ item }: { item: HistoryItem }) {
     item.rated === null ? null : item.rated ? "Xếp hạng" : "Giao hữu",
     `${moveCount(item.plyCount)} nước`,
   ].filter(Boolean);
-  const reason = item.reason && item.outcome !== "unfinished" ? REASON_LABEL[item.reason] : null;
+  const reason =
+    item.reason && item.outcome !== "unfinished"
+      ? REASON_LABEL[item.reason]
+      : null;
   const elo =
     item.ratingBefore !== null && item.ratingAfter !== null
       ? `${item.ratingAfter} (${signed(item.ratingAfter - item.ratingBefore)})`
@@ -92,25 +95,34 @@ export function HistoryList() {
   const [error, setError] = useState<string | null>(null);
   const controllerRef = useRef<AbortController | null>(null);
 
-  const load = useCallback(async (nextFilter: HistoryFilter, offset: number) => {
-    controllerRef.current?.abort();
-    const controller = new AbortController();
-    controllerRef.current = controller;
-    setLoading(true);
-    setError(null);
-    try {
-      const page = await historyApi.list(nextFilter, offset, controller.signal);
-      if (controller.signal.aborted) return;
-      setItems((previous) => (offset === 0 ? page.items : [...previous, ...page.items]));
-      setHasMore(page.hasMore);
-      setIsGuest(page.isGuest);
-    } catch (caught) {
-      if (controller.signal.aborted) return;
-      setError(caught instanceof Error ? caught.message : "Có lỗi xảy ra.");
-    } finally {
-      if (!controller.signal.aborted) setLoading(false);
-    }
-  }, []);
+  const load = useCallback(
+    async (nextFilter: HistoryFilter, offset: number) => {
+      controllerRef.current?.abort();
+      const controller = new AbortController();
+      controllerRef.current = controller;
+      setLoading(true);
+      setError(null);
+      try {
+        const page = await historyApi.list(
+          nextFilter,
+          offset,
+          controller.signal,
+        );
+        if (controller.signal.aborted) return;
+        setItems((previous) =>
+          offset === 0 ? page.items : [...previous, ...page.items],
+        );
+        setHasMore(page.hasMore);
+        setIsGuest(page.isGuest);
+      } catch (caught) {
+        if (controller.signal.aborted) return;
+        setError(caught instanceof Error ? caught.message : "Có lỗi xảy ra.");
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     // setTimeout: tránh gọi setState đồng bộ trong effect (giống ChessBoard).
@@ -124,7 +136,11 @@ export function HistoryList() {
   return (
     <Stack gap="md">
       {isGuest ? (
-        <Alert color="yellow" variant="light" title="Bạn đang chơi với tư cách khách">
+        <Alert
+          color="yellow"
+          variant="light"
+          title="Bạn đang chơi với tư cách khách"
+        >
           <Text size="sm">
             Lịch sử này gắn với tài khoản khách trên trình duyệt này.{" "}
             <Anchor component={Link} href="/sign-up" size="sm">
@@ -151,7 +167,11 @@ export function HistoryList() {
           <Text size="sm" mb="xs">
             {error}
           </Text>
-          <Button size="xs" variant="default" onClick={() => void load(filter, 0)}>
+          <Button
+            size="xs"
+            variant="default"
+            onClick={() => void load(filter, 0)}
+          >
             Thử lại
           </Button>
         </Alert>
@@ -181,7 +201,10 @@ export function HistoryList() {
           <Loader size="sm" />
         </Group>
       ) : hasMore ? (
-        <Button variant="default" onClick={() => void load(filter, items.length)}>
+        <Button
+          variant="default"
+          onClick={() => void load(filter, items.length)}
+        >
           Tải thêm
         </Button>
       ) : null}

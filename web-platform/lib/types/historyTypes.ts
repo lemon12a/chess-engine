@@ -1,4 +1,4 @@
-import type { GameResult, ResultReason } from "./rules";
+import type { GameResult, ResultReason } from "../game/rules";
 
 // Chỉ chứa kiểu và hằng, dùng được cả ở server lẫn trình duyệt.
 

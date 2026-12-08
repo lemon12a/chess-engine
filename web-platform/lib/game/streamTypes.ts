@@ -1,4 +1,4 @@
-import type { GameStatus } from "./types";
+import type { GameStatus } from "../types/types";
 
 export interface StreamHost {
   id: string;

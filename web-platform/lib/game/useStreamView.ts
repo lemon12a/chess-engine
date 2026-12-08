@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, liveApi } from "./api";
-import type { StreamView } from "./streamTypes";
+import type { StreamView } from "../types/streamTypes";
 
 const POLL_MS = 2000;
 const VIEWER_KEY = "live-viewer-key";

@@ -11,9 +11,13 @@ import {
 import { GameError } from "./errors";
 import { displayName } from "./names";
 import type { StreamInput } from "./streamInput";
-import type { StreamHost, StreamSummary, StreamView } from "./streamTypes";
+import type {
+  StreamHost,
+  StreamSummary,
+  StreamView,
+} from "../types/streamTypes";
 import { dbNowMs } from "./time";
-import type { GameStatus } from "./types";
+import type { GameStatus } from "../types/types";
 
 type StreamRow = typeof streams.$inferSelect;
 

@@ -20,7 +20,7 @@ import { PlayerBar } from "@/components/board/PlayerBar";
 import { findKingSquare } from "@/lib/chess/board";
 import { analyzeMaterial } from "@/lib/chess/material";
 import { REASON_LABEL, formatPlayedAt, signed } from "@/lib/game/historyLabels";
-import type { ReplayData } from "@/lib/game/historyTypes";
+import type { ReplayData } from "@/lib/types/historyTypes";
 import { replay } from "@/lib/game/rules";
 
 function resultTitle(data: ReplayData): string {

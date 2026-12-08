@@ -1,5 +1,5 @@
-import type { GameResult, ResultReason } from "./rules";
-import type { Side } from "./clock";
+import type { GameResult, ResultReason } from "../game/rules";
+import type { Side } from "../game/clock";
 
 export type GameStatus = "waiting" | "ongoing" | "finished" | "aborted";
 
@@ -63,7 +63,12 @@ export interface LiveGameSummary {
 
 export type MatchStatus =
   | { state: "idle" }
-  | { state: "searching"; waitedMs: number; windowElo: number; timeControlId: string }
+  | {
+      state: "searching";
+      waitedMs: number;
+      windowElo: number;
+      timeControlId: string;
+    }
   | { state: "matched"; gameId: string };
 
 export interface MeInfo {

@@ -44,7 +44,7 @@ import type {
   MeInfo,
   OpenChallenge,
   PlayerInfo,
-} from "./types";
+} from "../types/types";
 
 type Db = typeof db;
 type Reader = Pick<Db, "select">;

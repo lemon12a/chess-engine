@@ -14,7 +14,7 @@ import {
 import { ensureSession } from "@/lib/auth-client";
 import { liveApi } from "@/lib/game/api";
 import { STREAM_CHAT_MAX } from "@/lib/game/constants";
-import type { StreamMessage } from "@/lib/game/streamTypes";
+import type { StreamMessage } from "@/lib/types/streamTypes";
 
 const POLL_MS = 1500;
 const MAX_KEPT = 200;

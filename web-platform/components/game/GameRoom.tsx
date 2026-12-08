@@ -23,7 +23,7 @@ import { MIN_PLIES_FOR_RESULT } from "@/lib/game/constants";
 import { describeResult } from "@/lib/game/labels";
 import { replay } from "@/lib/game/rules";
 import { useGameView } from "@/lib/game/useGameView";
-import type { GameView, PlayerInfo } from "@/lib/game/types";
+import type { GameView, PlayerInfo } from "@/lib/types/types";
 import { findKingSquare } from "@/lib/chess/board";
 import { analyzeMaterial } from "@/lib/chess/material";
 import { BoardGrid } from "@/components/board/BoardGrid";

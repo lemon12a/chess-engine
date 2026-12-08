@@ -1,5 +1,5 @@
 import type { ResultReason } from "./rules";
-import type { HistoryOutcome } from "./historyTypes";
+import type { HistoryOutcome } from "../types/historyTypes";
 
 export const OUTCOME_LABEL: Record<HistoryOutcome, string> = {
   win: "Thắng",
@@ -42,4 +42,5 @@ export function formatPlayedAt(iso: string): string {
   });
 }
 
-export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "±0");
+export const signed = (n: number) =>
+  n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "±0";
