@@ -20,7 +20,7 @@ import {
 } from "@mantine/core";
 import { SetupCard } from "@/components/lobby/SetupCard";
 import { ensureSession } from "@/lib/auth-client";
-import { ApiError, gameApi, matchApi } from "@/lib/game/api";
+import { ApiError, gameApi, matchApi } from "@/lib/client/api";
 import {
   DEFAULT_TIME_CONTROL_ID,
   TIME_CONTROLS,
