@@ -16,7 +16,7 @@ import {
   Text,
 } from "@mantine/core";
 import { authClient, ensureSession } from "@/lib/auth-client";
-import { aiGameApi } from "@/lib/game/api";
+import { aiGameApi } from "@/lib/client/api";
 import { getAiParams } from "@/lib/levels";
 import { findKingSquare } from "@/lib/chess/board";
 import { analyzeMaterial } from "@/lib/chess/material";
