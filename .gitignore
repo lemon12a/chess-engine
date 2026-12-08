@@ -13,12 +13,19 @@ __pycache__/
 *.pth
 *.pt
 *.pkl
-data/
-logs/
 *.ckpt
 checkpoints/
-*.csv
-*.png
+
+/ai-services/**/*.pt
+/ai-services/**/*.pth
+/ai-services/**/*.pkl
+/ai-services/**/*.ckpt
+/ai-services/**/*.csv
+/ai-services/**/*.png
+/ai-services/**/*.pgn
+/ai-services/data/
+/ai-services/logs/
+/ai-services/checkpoints/
 # Chỉ chặn thư mục dữ liệu ván cờ ở thư mục gốc của dự án. Không dùng `games/` trần vì
 # nó chặn luôn web-platform/app/api/games (các route PvP).
 /games/
