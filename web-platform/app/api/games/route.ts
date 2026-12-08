@@ -1,6 +1,9 @@
 import { GameError } from "@/lib/server/errors";
 import { readJson, requireUser, respond, str } from "@/lib/server/http";
-import { createChallenge, listOpenChallenges } from "@/lib/game/service";
+import {
+  createChallenge,
+  listOpenChallenges,
+} from "@/lib/server/games/service";
 import { getTimeControl } from "@/lib/chess/timeControls";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +20,8 @@ export async function POST(request: Request) {
     const body = await readJson(request);
 
     const timeControl = getTimeControl(str(body.timeControlId));
-    if (!timeControl) throw new GameError("bad_request", "Thể thức không hợp lệ.");
+    if (!timeControl)
+      throw new GameError("bad_request", "Thể thức không hợp lệ.");
 
     const color = body.color ?? "random";
     if (color !== "w" && color !== "b" && color !== "random") {

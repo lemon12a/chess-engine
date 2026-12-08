@@ -30,7 +30,7 @@ import {
   makeMove,
   resignGame,
   respondDraw,
-} from "../service";
+} from "../../server/games/service";
 import { joinQueue, leaveQueue, queueStatus } from "../matchmaking";
 import { transferGuestData } from "../guest";
 import { GameError } from "../errors";
@@ -54,13 +54,20 @@ async function setRating(userId: string, rating: number, gamesPlayed = 50) {
   await db
     .insert(ratings)
     .values({ userId, rating, gamesPlayed })
-    .onConflictDoUpdate({ target: [ratings.userId, ratings.category], set: { rating, gamesPlayed } });
+    .onConflictDoUpdate({
+      target: [ratings.userId, ratings.category],
+      set: { rating, gamesPlayed },
+    });
 }
 
 const ratingOf = async (userId: string) =>
   (await db.select().from(ratings).where(eq(ratings.userId, userId)))[0];
 
-interface Opts { baseMs?: number; incrementMs?: number; rated?: boolean }
+interface Opts {
+  baseMs?: number;
+  incrementMs?: number;
+  rated?: boolean;
+}
 
 /** Tạo ván đang chơi: a cầm Trắng, b cầm Đen. */
 async function startGame(a: string, b: string, o: Opts = {}) {
@@ -75,9 +82,20 @@ async function startGame(a: string, b: string, o: Opts = {}) {
   return id;
 }
 
-async function play(gameId: string, who: string, from: string, to: string, promotion?: string) {
+async function play(
+  gameId: string,
+  who: string,
+  from: string,
+  to: string,
+  promotion?: string,
+) {
   const view = await getGameView(gameId, who);
-  await makeMove(gameId, who, { from, to, promotion, expectedPly: view.plyCount });
+  await makeMove(gameId, who, {
+    from,
+    to,
+    promotion,
+    expectedPly: view.plyCount,
+  });
 }
 
 async function expectCode(promise: Promise<unknown>, code: string) {
@@ -100,7 +118,13 @@ describe("tạo và tham gia ván", () => {
   it("thách đấu → tham gia → ván bắt đầu, Elo mặc định 1000", async () => {
     const a = await newUser();
     const b = await newUser();
-    const id = await createChallenge(a, { baseMs: 300_000, incrementMs: 0, color: "w", rated: true, isPublic: true });
+    const id = await createChallenge(a, {
+      baseMs: 300_000,
+      incrementMs: 0,
+      color: "w",
+      rated: true,
+      isPublic: true,
+    });
 
     const waiting = await getGameView(id, a);
     expect(waiting.status).toBe("waiting");
@@ -120,14 +144,32 @@ describe("tạo và tham gia ván", () => {
     const a = await newUser();
     const b = await newUser();
     const c = await newUser();
-    const id = await createChallenge(a, { baseMs: 60_000, incrementMs: 0, color: "w", rated: true, isPublic: true });
+    const id = await createChallenge(a, {
+      baseMs: 60_000,
+      incrementMs: 0,
+      color: "w",
+      rated: true,
+      isPublic: true,
+    });
     await expectCode(joinGame(a, id), "bad_request");
     await joinGame(b, id);
     await expectCode(
-      createChallenge(a, { baseMs: 60_000, incrementMs: 0, color: "w", rated: true, isPublic: true }),
+      createChallenge(a, {
+        baseMs: 60_000,
+        incrementMs: 0,
+        color: "w",
+        rated: true,
+        isPublic: true,
+      }),
       "already_in_game",
     );
-    const other = await createChallenge(c, { baseMs: 60_000, incrementMs: 0, color: "w", rated: true, isPublic: true });
+    const other = await createChallenge(c, {
+      baseMs: 60_000,
+      incrementMs: 0,
+      color: "w",
+      rated: true,
+      isPublic: true,
+    });
     await expectCode(joinGame(b, other), "already_in_game");
     expect(await findOngoingGameId(db, b)).toBe(id);
   });
@@ -135,7 +177,13 @@ describe("tạo và tham gia ván", () => {
   it("thách đấu mà chủ đã đi mất thì hết hạn", async () => {
     const a = await newUser();
     const b = await newUser();
-    const id = await createChallenge(a, { baseMs: 60_000, incrementMs: 0, color: "b", rated: true, isPublic: true });
+    const id = await createChallenge(a, {
+      baseMs: 60_000,
+      incrementMs: 0,
+      color: "b",
+      rated: true,
+      isPublic: true,
+    });
     clock.now = T0 + 100_000;
     await expectCode(joinGame(b, id), "expired");
     expect((await getGameView(id, null)).status).toBe("aborted");
@@ -143,8 +191,20 @@ describe("tạo và tham gia ván", () => {
 
   it("tạo thách đấu mới thì thách đấu cũ bị huỷ", async () => {
     const a = await newUser();
-    const first = await createChallenge(a, { baseMs: 60_000, incrementMs: 0, color: "w", rated: true, isPublic: true });
-    const second = await createChallenge(a, { baseMs: 60_000, incrementMs: 0, color: "w", rated: true, isPublic: true });
+    const first = await createChallenge(a, {
+      baseMs: 60_000,
+      incrementMs: 0,
+      color: "w",
+      rated: true,
+      isPublic: true,
+    });
+    const second = await createChallenge(a, {
+      baseMs: 60_000,
+      incrementMs: 0,
+      color: "w",
+      rated: true,
+      isPublic: true,
+    });
     expect((await getGameView(first, a)).status).toBe("aborted");
     expect((await getGameView(second, a)).status).toBe("waiting");
   });
@@ -181,10 +241,22 @@ describe("đi quân", () => {
     const black = await newUser();
     const stranger = await newUser();
     const id = await startGame(white, black);
-    await expectCode(makeMove(id, black, { from: "e7", to: "e5", expectedPly: 0 }), "not_your_turn");
-    await expectCode(makeMove(id, white, { from: "e2", to: "e5", expectedPly: 0 }), "illegal_move");
-    await expectCode(makeMove(id, white, { from: "e2", to: "e4", expectedPly: 5 }), "out_of_sync");
-    await expectCode(makeMove(id, stranger, { from: "e2", to: "e4", expectedPly: 0 }), "forbidden");
+    await expectCode(
+      makeMove(id, black, { from: "e7", to: "e5", expectedPly: 0 }),
+      "not_your_turn",
+    );
+    await expectCode(
+      makeMove(id, white, { from: "e2", to: "e5", expectedPly: 0 }),
+      "illegal_move",
+    );
+    await expectCode(
+      makeMove(id, white, { from: "e2", to: "e4", expectedPly: 5 }),
+      "out_of_sync",
+    );
+    await expectCode(
+      makeMove(id, stranger, { from: "e2", to: "e4", expectedPly: 0 }),
+      "forbidden",
+    );
     await play(id, white, "e2", "e4");
     expect((await getGameView(id, white)).sans).toEqual(["e4"]);
   });
@@ -194,15 +266,38 @@ describe("đi quân", () => {
     const black = await newUser();
     const id = await startGame(white, black);
     const line: [string, string, string][] = [
-      ["w", "a2", "a4"], ["b", "b7", "b5"], ["w", "a4", "b5"], ["b", "a7", "a6"],
-      ["w", "b5", "a6"], ["b", "g8", "f6"], ["w", "a6", "a7"], ["b", "h7", "h6"],
+      ["w", "a2", "a4"],
+      ["b", "b7", "b5"],
+      ["w", "a4", "b5"],
+      ["b", "a7", "a6"],
+      ["w", "b5", "a6"],
+      ["b", "g8", "f6"],
+      ["w", "a6", "a7"],
+      ["b", "h7", "h6"],
     ];
-    for (const [side, from, to] of line) await play(id, side === "w" ? white : black, from, to);
+    for (const [side, from, to] of line)
+      await play(id, side === "w" ? white : black, from, to);
     // thiếu quân phong cấp thì bị từ chối
-    await expectCode(makeMove(id, white, { from: "a7", to: "b8", expectedPly: 8 }), "illegal_move");
+    await expectCode(
+      makeMove(id, white, { from: "a7", to: "b8", expectedPly: 8 }),
+      "illegal_move",
+    );
     // quân không hợp lệ cũng bị từ chối
-    await expectCode(makeMove(id, white, { from: "a7", to: "b8", promotion: "k", expectedPly: 8 }), "illegal_move");
-    await makeMove(id, white, { from: "a7", to: "b8", promotion: "n", expectedPly: 8 });
+    await expectCode(
+      makeMove(id, white, {
+        from: "a7",
+        to: "b8",
+        promotion: "k",
+        expectedPly: 8,
+      }),
+      "illegal_move",
+    );
+    await makeMove(id, white, {
+      from: "a7",
+      to: "b8",
+      promotion: "n",
+      expectedPly: 8,
+    });
     expect((await getGameView(id, white)).sans.at(-1)).toBe("axb8=N");
   });
 });
@@ -211,13 +306,20 @@ describe("đồng hồ", () => {
   it("hai nước đầu chưa tính giờ; sau đó trừ giờ suy nghĩ và cộng thời gian thưởng", async () => {
     const white = await newUser();
     const black = await newUser();
-    const id = await startGame(white, black, { baseMs: 60_000, incrementMs: 2_000 });
+    const id = await startGame(white, black, {
+      baseMs: 60_000,
+      incrementMs: 2_000,
+    });
     clock.now = T0 + 20_000; // nghĩ 20s cho nước đầu: không bị tính
     await play(id, white, "e2", "e4");
     clock.now = T0 + 25_000;
     await play(id, black, "e7", "e5");
     let view = await getGameView(id, white);
-    expect(view.clocks).toMatchObject({ whiteMs: 60_000, blackMs: 60_000, ticking: "w" });
+    expect(view.clocks).toMatchObject({
+      whiteMs: 60_000,
+      blackMs: 60_000,
+      ticking: "w",
+    });
 
     clock.now = T0 + 30_000; // Trắng nghĩ 5s
     await play(id, white, "g1", "f3");
@@ -234,7 +336,10 @@ describe("đồng hồ", () => {
   it("hết giờ: đối thủ thắng, tính Elo; người bên kia poll là đủ để kích hoạt", async () => {
     const white = await newUser();
     const black = await newUser();
-    const id = await startGame(white, black, { baseMs: 60_000, incrementMs: 0 });
+    const id = await startGame(white, black, {
+      baseMs: 60_000,
+      incrementMs: 0,
+    });
     await play(id, white, "e2", "e4");
     await play(id, black, "e7", "e5");
     await play(id, white, "g1", "f3");
@@ -257,7 +362,10 @@ describe("đồng hồ", () => {
   it("hết giờ khi mới đi ít nước thì huỷ ván, không tính Elo", async () => {
     const white = await newUser();
     const black = await newUser();
-    const id = await startGame(white, black, { baseMs: 60_000, incrementMs: 0 });
+    const id = await startGame(white, black, {
+      baseMs: 60_000,
+      incrementMs: 0,
+    });
     await play(id, white, "e2", "e4");
     await play(id, black, "e7", "e5"); // mới 2 nước
     for (let t = 10_000; t <= 60_000; t += 10_000) {
@@ -287,13 +395,19 @@ describe("đồng hồ", () => {
   it("thao tác lên ván đã quá hạn: ván kết thúc, báo game_over", async () => {
     const white = await newUser();
     const black = await newUser();
-    const id = await startGame(white, black, { baseMs: 60_000, incrementMs: 0 });
+    const id = await startGame(white, black, {
+      baseMs: 60_000,
+      incrementMs: 0,
+    });
     await play(id, white, "e2", "e4");
     await play(id, black, "e7", "e5");
     await play(id, white, "g1", "f3");
     await play(id, black, "b8", "c6");
     clock.now = T0 + 100_000; // Trắng lẽ ra hết giờ từ lâu và cả hai đã im lặng
-    await expectCode(makeMove(id, white, { from: "f1", to: "c4", expectedPly: 4 }), "game_over");
+    await expectCode(
+      makeMove(id, white, { from: "f1", to: "c4", expectedPly: 4 }),
+      "game_over",
+    );
     expect((await getGameView(id, white)).status).toBe("aborted"); // cả hai cùng mất kết nối
   });
 });
@@ -303,10 +417,14 @@ describe("AFK / mất kết nối", () => {
     const white = await newUser();
     const black = await newUser();
     const id = await startGame(white, black, { baseMs, incrementMs: 2_000 });
-    clock.now = T0 + 1_000; await play(id, white, "e2", "e4");
-    clock.now = T0 + 2_000; await play(id, black, "e7", "e5");
-    clock.now = T0 + 7_000; await play(id, white, "g1", "f3"); // +2s thưởng: 57s
-    clock.now = T0 + 10_000; await play(id, black, "b8", "c6");
+    clock.now = T0 + 1_000;
+    await play(id, white, "e2", "e4");
+    clock.now = T0 + 2_000;
+    await play(id, black, "e7", "e5");
+    clock.now = T0 + 7_000;
+    await play(id, white, "g1", "f3"); // +2s thưởng: 57s
+    clock.now = T0 + 10_000;
+    await play(id, black, "b8", "c6");
     return { white, black, id };
   }
 
@@ -376,18 +494,33 @@ describe("xin thua / hòa / giao hữu", () => {
     const c = await newUser();
     const d = await newUser();
     const late = await startGame(c, d);
-    for (const [who, f, t] of [[c, "e2", "e4"], [d, "e7", "e5"], [c, "g1", "f3"], [d, "b8", "c6"]] as const) {
+    for (const [who, f, t] of [
+      [c, "e2", "e4"],
+      [d, "e7", "e5"],
+      [c, "g1", "f3"],
+      [d, "b8", "c6"],
+    ] as const) {
       await play(late, who, f, t);
     }
     await resignGame(late, d);
     const view = await getGameView(late, c);
-    expect(view).toMatchObject({ status: "finished", result: "white", reason: "resign" });
+    expect(view).toMatchObject({
+      status: "finished",
+      result: "white",
+      reason: "resign",
+    });
     expect((await ratingOf(c)).rating).toBe(1020);
   });
 
   it("huỷ thách đấu đang chờ", async () => {
     const a = await newUser();
-    const id = await createChallenge(a, { baseMs: 60_000, incrementMs: 0, color: "w", rated: true, isPublic: true });
+    const id = await createChallenge(a, {
+      baseMs: 60_000,
+      incrementMs: 0,
+      color: "w",
+      rated: true,
+      isPublic: true,
+    });
     await resignGame(id, a);
     expect((await getGameView(id, a)).status).toBe("aborted");
   });
@@ -396,7 +529,12 @@ describe("xin thua / hòa / giao hữu", () => {
     const a = await newUser();
     const b = await newUser();
     const id = await startGame(a, b);
-    for (const [who, f, t] of [[a, "e2", "e4"], [b, "e7", "e5"], [a, "g1", "f3"], [b, "b8", "c6"]] as const) {
+    for (const [who, f, t] of [
+      [a, "e2", "e4"],
+      [b, "e7", "e5"],
+      [a, "g1", "f3"],
+      [b, "b8", "c6"],
+    ] as const) {
       await play(id, who, f, t);
     }
     await respondDraw(id, a, "offer");
@@ -405,7 +543,11 @@ describe("xin thua / hòa / giao hữu", () => {
     await expectCode(respondDraw(id, a, "accept"), "invalid_state"); // không tự chấp nhận lời của mình
     await respondDraw(id, b, "accept");
     const view = await getGameView(id, a);
-    expect(view).toMatchObject({ status: "finished", result: "draw", reason: "agreement" });
+    expect(view).toMatchObject({
+      status: "finished",
+      result: "draw",
+      reason: "agreement",
+    });
     expect((await ratingOf(a)).rating).toBe(1000);
     expect((await ratingOf(a)).draws).toBe(1);
   });
@@ -459,10 +601,14 @@ describe("khán giả và độ trễ", () => {
     const white = await newUser();
     const black = await newUser();
     const id = await startGame(white, black);
-    clock.now = T0 + 1_000; await play(id, white, "f2", "f3");
-    clock.now = T0 + 2_000; await play(id, black, "e7", "e5");
-    clock.now = T0 + 3_000; await play(id, white, "g2", "g4");
-    clock.now = T0 + 4_000; await play(id, black, "d8", "h4");
+    clock.now = T0 + 1_000;
+    await play(id, white, "f2", "f3");
+    clock.now = T0 + 2_000;
+    await play(id, black, "e7", "e5");
+    clock.now = T0 + 3_000;
+    await play(id, white, "g2", "g4");
+    clock.now = T0 + 4_000;
+    await play(id, black, "d8", "h4");
 
     clock.now = T0 + 5_000;
     let spectator = await getGameView(id, null);
@@ -501,9 +647,14 @@ describe("khán giả và độ trễ", () => {
   it("đồng hồ của khán giả chạy theo thời điểm đã trễ", async () => {
     const white = await newUser();
     const black = await newUser();
-    const id = await startGame(white, black, { baseMs: 60_000, incrementMs: 0 });
-    clock.now = T0 + 1_000; await play(id, white, "e2", "e4");
-    clock.now = T0 + 2_000; await play(id, black, "e7", "e5");
+    const id = await startGame(white, black, {
+      baseMs: 60_000,
+      incrementMs: 0,
+    });
+    clock.now = T0 + 1_000;
+    await play(id, white, "e2", "e4");
+    clock.now = T0 + 2_000;
+    await play(id, black, "e7", "e5");
     clock.now = T0 + 30_000; // khán giả thấy thế cờ tại T0+20s: Trắng đã nghĩ 18s
     await getGameView(id, white);
     await getGameView(id, black);
@@ -519,7 +670,13 @@ describe("khán giả và độ trễ", () => {
     const c = await newUser();
     const d = await newUser();
     const pub = await startGame(a, b);
-    const priv = await createChallenge(c, { baseMs: 60_000, incrementMs: 0, color: "w", rated: false, isPublic: false });
+    const priv = await createChallenge(c, {
+      baseMs: 60_000,
+      incrementMs: 0,
+      color: "w",
+      rated: false,
+      isPublic: false,
+    });
     await joinGame(d, priv);
     const ids = (await listLiveGames()).map((g) => g.id);
     expect(ids).toContain(pub);
@@ -585,7 +742,10 @@ describe("ghép trận", () => {
       clock.now = T0 + t;
       await queueStatus(strong);
       status = await queueStatus(weak);
-      if (status.state === "matched") { matchedAt = t; break; }
+      if (status.state === "matched") {
+        matchedAt = t;
+        break;
+      }
     }
     expect(matchedAt).toBeGreaterThanOrEqual(30_000); // cần phạm vi >= 600
     expect(matchedAt).toBeLessThan(60_000);
@@ -614,7 +774,13 @@ describe("ghép trận", () => {
 
   it("vào hàng chờ thì thách đấu đang chờ bị huỷ", async () => {
     const a = await newUser();
-    const id = await createChallenge(a, { baseMs: 60_000, incrementMs: 0, color: "w", rated: true, isPublic: true });
+    const id = await createChallenge(a, {
+      baseMs: 60_000,
+      incrementMs: 0,
+      color: "w",
+      rated: true,
+      isPublic: true,
+    });
     await joinQueue(a, "5+0");
     expect((await getGameView(id, a)).status).toBe("aborted");
   });
@@ -633,7 +799,9 @@ describe("khách đăng ký tài khoản", () => {
     expect(row.whitePlayerId).toBe(fresh);
     // better-auth xoá tài khoản khách sau đó
     await db.delete(user).where(eq(user.id, guest));
-    expect((await db.select().from(ratings).where(eq(ratings.userId, guest)))).toHaveLength(0);
+    expect(
+      await db.select().from(ratings).where(eq(ratings.userId, guest)),
+    ).toHaveLength(0);
   });
 
   it("đăng nhập vào tài khoản đã có lịch sử: bỏ dữ liệu khách, ván cũ vẫn còn", async () => {

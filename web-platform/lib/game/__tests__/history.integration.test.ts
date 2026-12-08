@@ -19,7 +19,12 @@ vi.mock("@/db/client", async () => {
 import { db, games, user } from "@/db/client";
 import { createAiGame, saveAiGame } from "../aiGames";
 import { getReplay, listHistory } from "../history";
-import { createChallenge, getGameView, joinGame, makeMove } from "../service";
+import {
+  createChallenge,
+  getGameView,
+  joinGame,
+  makeMove,
+} from "../../server/games/service";
 
 let counter = 0;
 async function newUser(name = "Người chơi") {
@@ -96,7 +101,11 @@ describe("lịch sử ván đấu", () => {
     // đối thủ nhìn cùng ván đó thì là thắng
     const theirs = (await listHistory(rival)).items;
     expect(theirs).toHaveLength(1);
-    expect(theirs[0]).toMatchObject({ id: pvpId, outcome: "win", myColor: "b" });
+    expect(theirs[0]).toMatchObject({
+      id: pvpId,
+      outcome: "win",
+      myColor: "b",
+    });
   });
 
   it("lọc theo loại và phân trang", async () => {
@@ -108,7 +117,11 @@ describe("lịch sử ván đấu", () => {
       await saveAiGame(me, id, { sans: ["d4"] });
     }
 
-    expect((await listHistory(me, { filter: "ai" })).items.every((i) => i.kind === "ai")).toBe(true);
+    expect(
+      (await listHistory(me, { filter: "ai" })).items.every(
+        (i) => i.kind === "ai",
+      ),
+    ).toBe(true);
     expect((await listHistory(me, { filter: "pvp" })).items).toHaveLength(1);
 
     const first = await listHistory(me, { limit: 2 });
@@ -121,7 +134,13 @@ describe("lịch sử ván đấu", () => {
 
   it("không đưa vào lịch sử thách đấu chưa ai nhận hoặc ván AI chưa đi nước nào", async () => {
     const me = await newUser();
-    await createChallenge(me, { baseMs: 60_000, incrementMs: 0, color: "w", rated: true, isPublic: true });
+    await createChallenge(me, {
+      baseMs: 60_000,
+      incrementMs: 0,
+      color: "w",
+      rated: true,
+      isPublic: true,
+    });
     const empty = await createAiGame(me, { humanColor: "w", levelId: "2" });
     await saveAiGame(me, empty, { sans: [] });
     expect((await listHistory(me)).items).toHaveLength(0);
@@ -147,7 +166,9 @@ describe("lịch sử ván đấu", () => {
 
     expect(await getReplay("pvp", id, stranger)).toBeNull(); // ván vừa xong, còn trong độ trễ
     clock.now += 11_000;
-    expect(await getReplay("pvp", id, stranger)).toMatchObject({ myColor: null });
+    expect(await getReplay("pvp", id, stranger)).toMatchObject({
+      myColor: null,
+    });
     expect(await getReplay("pvp", id, null)).toMatchObject({ myColor: null });
   });
 
@@ -162,7 +183,13 @@ describe("lịch sử ván đấu", () => {
 
     const c = await newUser();
     const d = await newUser();
-    const ongoing = await createChallenge(c, { baseMs: 60_000, incrementMs: 0, color: "w", rated: true, isPublic: true });
+    const ongoing = await createChallenge(c, {
+      baseMs: 60_000,
+      incrementMs: 0,
+      color: "w",
+      rated: true,
+      isPublic: true,
+    });
     await joinGame(d, ongoing);
     await play(ongoing, c, "e2", "e4");
     expect(await getReplay("pvp", ongoing, c)).toBeNull();

@@ -1,5 +1,5 @@
 import { respond } from "@/lib/game/http";
-import { listLiveGames } from "@/lib/game/service";
+import { listLiveGames } from "@/lib/server/games/service";
 
 export const dynamic = "force-dynamic";
 
