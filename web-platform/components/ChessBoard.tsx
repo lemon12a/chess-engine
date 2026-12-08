@@ -21,9 +21,9 @@ import { getAiParams } from "@/lib/levels";
 import { findKingSquare } from "@/lib/chess/board";
 import { analyzeMaterial } from "@/lib/chess/material";
 import { getGameStatus } from "@/lib/chess/outcome";
-import { BoardGrid } from "@/components/chess/BoardGrid";
-import { MoveList } from "@/components/chess/MoveList";
-import { PlayerBar } from "@/components/chess/PlayerBar";
+import { BoardGrid } from "@/components/board/BoardGrid";
+import { MoveList } from "@/components/board/MoveList";
+import { PlayerBar } from "@/components/board/PlayerBar";
 
 const AI_SERVICE_URL =
   process.env.NEXT_PUBLIC_AI_SERVICE_URL ?? "http://localhost:8000";

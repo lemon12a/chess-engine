@@ -26,9 +26,9 @@ import { useGameView } from "@/lib/game/useGameView";
 import type { GameView, PlayerInfo } from "@/lib/game/types";
 import { findKingSquare } from "@/lib/chess/board";
 import { analyzeMaterial } from "@/lib/chess/material";
-import { BoardGrid } from "@/components/chess/BoardGrid";
-import { MoveList } from "@/components/chess/MoveList";
-import { PlayerBar } from "@/components/chess/PlayerBar";
+import { BoardGrid } from "@/components/board/BoardGrid";
+import { MoveList } from "@/components/board/MoveList";
+import { PlayerBar } from "@/components/board/PlayerBar";
 import { ClockDisplay } from "./ClockDisplay";
 import { PromotionModal } from "./PromotionModal";
 
@@ -40,7 +40,10 @@ export function GameRoom({ gameId }: { gameId: string }) {
     useGameView(gameId);
 
   const [selected, setSelected] = useState<Square | null>(null);
-  const [pendingPromotion, setPendingPromotion] = useState<{ from: Square; to: Square } | null>(null);
+  const [pendingPromotion, setPendingPromotion] = useState<{
+    from: Square;
+    to: Square;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [flipOverride, setFlipOverride] = useState<boolean | null>(null);
@@ -74,7 +77,9 @@ export function GameRoom({ gameId }: { gameId: string }) {
       if (caught instanceof ApiError && SYNC_ERRORS.has(caught.code)) {
         refresh();
       } else {
-        setActionError(caught instanceof Error ? caught.message : "Có lỗi xảy ra.");
+        setActionError(
+          caught instanceof Error ? caught.message : "Có lỗi xảy ra.",
+        );
       }
     } finally {
       setBusy(false);
@@ -108,7 +113,11 @@ export function GameRoom({ gameId }: { gameId: string }) {
   const side = view.viewer.side;
   const opponentSide: Color | null = side ? (side === "w" ? "b" : "w") : null;
   const opponent: PlayerInfo | null =
-    opponentSide === "w" ? view.white : opponentSide === "b" ? view.black : null;
+    opponentSide === "w"
+      ? view.white
+      : opponentSide === "b"
+        ? view.black
+        : null;
 
   // ---- Ván chưa bắt đầu ----
   if (view.status === "waiting") {
@@ -132,12 +141,14 @@ export function GameRoom({ gameId }: { gameId: string }) {
           {view.viewer.isCreator ? (
             <>
               <Text size="sm" c="dimmed">
-                Bạn cầm quân {hostSide}. Gửi đường dẫn này cho bạn bè, hoặc chờ người
-                khác nhận thách đấu trên sảnh.
+                Bạn cầm quân {hostSide}. Gửi đường dẫn này cho bạn bè, hoặc chờ
+                người khác nhận thách đấu trên sảnh.
               </Text>
               <Button
                 variant="default"
-                onClick={() => clipboard.copy(`${window.location.origin}/game/${view.id}`)}
+                onClick={() =>
+                  clipboard.copy(`${window.location.origin}/game/${view.id}`)
+                }
               >
                 {clipboard.copied ? "Đã sao chép" : "Sao chép đường dẫn"}
               </Button>
@@ -159,8 +170,8 @@ export function GameRoom({ gameId }: { gameId: string }) {
           ) : (
             <>
               <Text size="sm">
-                <b>{host?.name}</b> ({host?.rating} Elo) thách đấu bạn, họ cầm quân{" "}
-                {hostSide}.
+                <b>{host?.name}</b> ({host?.rating} Elo) thách đấu bạn, họ cầm
+                quân {hostSide}.
               </Text>
               {!view.rated ? (
                 <Text size="xs" c="dimmed">
@@ -213,9 +224,13 @@ export function GameRoom({ gameId }: { gameId: string }) {
   const material = analyzeMaterial(board);
   const ongoing = view.status === "ongoing";
   const canMove = ongoing && side !== null && turn === side && !busy;
-  const legalMoves = selected ? chess.moves({ square: selected, verbose: true }) : [];
+  const legalMoves = selected
+    ? chess.moves({ square: selected, verbose: true })
+    : [];
   const legalTargets = legalMoves.map((move) => move.to);
-  const checkedKingSquare = chess.isCheck() ? findKingSquare(board, turn) : null;
+  const checkedKingSquare = chess.isCheck()
+    ? findKingSquare(board, turn)
+    : null;
   const flipped = flipOverride ?? side === "b";
   const result = describeResult(view);
 
@@ -236,7 +251,12 @@ export function GameRoom({ gameId }: { gameId: string }) {
     setSelected(null);
     setPendingPromotion(null);
     await act(() =>
-      gameApi.move(view.id, { from, to, promotion, expectedPly: view.plyCount }),
+      gameApi.move(view.id, {
+        from,
+        to,
+        promotion,
+        expectedPly: view.plyCount,
+      }),
     );
   }
 
@@ -283,7 +303,9 @@ export function GameRoom({ gameId }: { gameId: string }) {
           ? "Đến lượt bạn."
           : `Đến lượt ${opponent?.name ?? "đối thủ"}.`;
 
-  const opponentOffline = opponentSide ? view.presence.offline[opponentSide] : false;
+  const opponentOffline = opponentSide
+    ? view.presence.offline[opponentSide]
+    : false;
   const abandonSeconds = opponentSide
     ? Math.ceil((view.presence.abandonInMs[opponentSide] ?? 0) / 1000)
     : 0;
@@ -303,7 +325,10 @@ export function GameRoom({ gameId }: { gameId: string }) {
         }}
       >
         {/* ---- Cột bàn cờ ---- */}
-        <Stack gap="xs" style={{ flex: "1 1 360px", maxWidth: 560, minWidth: 0 }}>
+        <Stack
+          gap="xs"
+          style={{ flex: "1 1 360px", maxWidth: 560, minWidth: 0 }}
+        >
           {renderBar(topColor)}
           <BoardGrid
             board={board}
@@ -319,7 +344,10 @@ export function GameRoom({ gameId }: { gameId: string }) {
         </Stack>
 
         {/* ---- Cột thông tin bên phải ---- */}
-        <Stack gap="sm" style={{ flex: "1 1 280px", maxWidth: 360, minWidth: 0 }}>
+        <Stack
+          gap="sm"
+          style={{ flex: "1 1 280px", maxWidth: 360, minWidth: 0 }}
+        >
           <Paper withBorder p="md" radius="md" bg="dark.6">
             <Group justify="space-between" mb={6} wrap="nowrap">
               <Text fw={700}>
@@ -343,7 +371,11 @@ export function GameRoom({ gameId }: { gameId: string }) {
           </Paper>
 
           {opponentOffline && ongoing ? (
-            <Alert color="yellow" variant="light" title={`${opponent?.name} mất kết nối`}>
+            <Alert
+              color="yellow"
+              variant="light"
+              title={`${opponent?.name} mất kết nối`}
+            >
               <Text size="sm">
                 Đồng hồ của họ đã dừng. Bạn thắng nếu họ không quay lại sau{" "}
                 {abandonSeconds} giây.
@@ -357,7 +389,9 @@ export function GameRoom({ gameId }: { gameId: string }) {
                 <Button
                   size="xs"
                   loading={busy}
-                  onClick={() => void act(() => gameApi.draw(view.id, "accept"))}
+                  onClick={() =>
+                    void act(() => gameApi.draw(view.id, "accept"))
+                  }
                 >
                   Đồng ý hòa
                 </Button>
@@ -365,7 +399,9 @@ export function GameRoom({ gameId }: { gameId: string }) {
                   size="xs"
                   variant="default"
                   disabled={busy}
-                  onClick={() => void act(() => gameApi.draw(view.id, "decline"))}
+                  onClick={() =>
+                    void act(() => gameApi.draw(view.id, "decline"))
+                  }
                 >
                   Từ chối
                 </Button>
@@ -390,7 +426,12 @@ export function GameRoom({ gameId }: { gameId: string }) {
           ) : null}
 
           {actionError ? (
-            <Alert color="red" variant="light" withCloseButton onClose={() => setActionError(null)}>
+            <Alert
+              color="red"
+              variant="light"
+              withCloseButton
+              onClose={() => setActionError(null)}
+            >
               {actionError}
             </Alert>
           ) : null}
@@ -421,14 +462,20 @@ export function GameRoom({ gameId }: { gameId: string }) {
                   }}
                   onBlur={() => setConfirmResign(false)}
                 >
-                  {confirmResign ? "Bấm lần nữa" : earlyEnd ? "Hủy ván" : "Xin thua"}
+                  {confirmResign
+                    ? "Bấm lần nữa"
+                    : earlyEnd
+                      ? "Hủy ván"
+                      : "Xin thua"}
                 </Button>
               </>
             ) : null}
             <Button
               variant="default"
               onClick={() => setFlipOverride(!flipped)}
-              style={side !== null && ongoing ? undefined : { gridColumn: "1 / -1" }}
+              style={
+                side !== null && ongoing ? undefined : { gridColumn: "1 / -1" }
+              }
             >
               Lật bàn cờ
             </Button>
@@ -436,7 +483,8 @@ export function GameRoom({ gameId }: { gameId: string }) {
 
           {side !== null && ongoing && earlyEnd ? (
             <Text size="xs" c="dimmed">
-              Ván kết thúc trước {MIN_PLIES_FOR_RESULT} nước đi sẽ bị hủy và không tính Elo.
+              Ván kết thúc trước {MIN_PLIES_FOR_RESULT} nước đi sẽ bị hủy và
+              không tính Elo.
             </Text>
           ) : null}
 
