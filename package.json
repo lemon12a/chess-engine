@@ -12,8 +12,7 @@
     "socket.io-client": "^4.8.4"
   },
   "devDependencies": {
-    "concurrently": "^10.0.7",
-    "drizzle-kit": "^0.31.11"
+    "concurrently": "^10.0.7"
   },
   "scripts": {
     "dev": "concurrently -n AI,WEB -c blue,green \"npm run ai\" \"npm run web\"",
