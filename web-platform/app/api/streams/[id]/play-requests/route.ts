@@ -1,5 +1,8 @@
 import { requireUser, respond } from "@/lib/game/http";
-import { cancelPlayRequest, requestPlay } from "@/lib/game/streamPlay";
+import {
+  cancelPlayRequest,
+  requestPlay,
+} from "@/lib/server/streams/streamPlay";
 
 export const dynamic = "force-dynamic";
 

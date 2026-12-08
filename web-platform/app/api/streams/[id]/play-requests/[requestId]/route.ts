@@ -1,6 +1,6 @@
 import { GameError } from "@/lib/game/errors";
 import { readJson, requireUser, respond, str } from "@/lib/game/http";
-import { answerPlayRequest } from "@/lib/game/streamPlay";
+import { answerPlayRequest } from "@/lib/server/streams/streamPlay";
 
 export const dynamic = "force-dynamic";
 

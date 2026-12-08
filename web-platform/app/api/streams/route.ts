@@ -1,6 +1,6 @@
 import { readJson, requireUser, respond } from "@/lib/game/http";
-import { parseStreamInput } from "@/lib/game/streamInput";
-import { createStream, listLiveStreams } from "@/lib/game/streams";
+import { parseStreamInput } from "@/lib/server/streams/streamInput";
+import { createStream, listLiveStreams } from "@/lib/server/streams/streams";
 
 export const dynamic = "force-dynamic";
 

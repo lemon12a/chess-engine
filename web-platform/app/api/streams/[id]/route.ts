@@ -1,5 +1,5 @@
 import { getSessionUser, respond } from "@/lib/game/http";
-import { getStreamView } from "@/lib/game/streams";
+import { getStreamView } from "@/lib/server/streams/streams";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +16,8 @@ export async function GET(
     // Mã ngẫu nhiên mỗi tab để đếm người xem (người xem không cần đăng nhập).
     const key = new URL(request.url).searchParams.get("vk");
     const viewerKey = key && VIEWER_KEY_RE.test(key) ? key : null;
-    return { stream: await getStreamView(id, sessionUser?.id ?? null, viewerKey) };
+    return {
+      stream: await getStreamView(id, sessionUser?.id ?? null, viewerKey),
+    };
   });
 }

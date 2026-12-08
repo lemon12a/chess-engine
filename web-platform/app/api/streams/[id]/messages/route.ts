@@ -1,6 +1,6 @@
 import { readJson, requireUser, respond } from "@/lib/game/http";
-import { listMessages, sendMessage } from "@/lib/game/streamChat";
-import { parseChatBody } from "@/lib/game/streamInput";
+import { listMessages, sendMessage } from "@/lib/server/streams/streamChat";
+import { parseChatBody } from "@/lib/server/streams/streamInput";
 
 export const dynamic = "force-dynamic";
 

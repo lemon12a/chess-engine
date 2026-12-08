@@ -1,5 +1,5 @@
 import { requireUser, respond } from "@/lib/game/http";
-import { endStream } from "@/lib/game/streams";
+import { endStream } from "@/lib/server/streams/streams";
 
 export const dynamic = "force-dynamic";
 

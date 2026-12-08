@@ -15,8 +15,8 @@ import {
 } from "./constants";
 import { GameError } from "./errors";
 import { displayName } from "./names";
-import { createChallenge, findOngoingGameId } from "../server/games/service";
-import type { StreamPlayRequest } from "../types/streamTypes";
+import { createChallenge, findOngoingGameId } from "../games/service";
+import type { StreamPlayRequest } from "../../types/streamTypes";
 import { dbNowMs } from "./time";
 import { getTimeControl } from "./timeControls";
 

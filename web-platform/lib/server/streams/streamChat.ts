@@ -4,7 +4,7 @@ import { STREAM_CHAT_COOLDOWN_MS, STREAM_CHAT_PAGE } from "./constants";
 import { GameError } from "./errors";
 import { displayName } from "./names";
 import { assertStreamId } from "./streams";
-import type { StreamMessage } from "../types/streamTypes";
+import type { StreamMessage } from "../../types/streamTypes";
 import { dbNowMs } from "./time";
 
 type MessageRow = typeof streamMessages.$inferSelect;
