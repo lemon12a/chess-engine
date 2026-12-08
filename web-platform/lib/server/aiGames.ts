@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { aiGames, db, user } from "@/db/client";
 import { LEVELS, getLevel } from "@/lib/levels";
 import { GameError } from "./errors";
-import { displayName } from "./names";
+import { displayName } from "@/lib/chess/names";
 import {
   buildPgn,
   positionOutcome,
@@ -10,7 +10,7 @@ import {
   type GameResult,
   type Outcome,
   type ResultReason,
-} from "./rules";
+} from "@/lib/chess/rules";
 
 // Ván với AI chạy ở trình duyệt, nên server không "chơi" ván mà chỉ GHI LẠI:
 // trình duyệt gửi toàn bộ danh sách nước đi sau mỗi nước, server dựng lại ván để

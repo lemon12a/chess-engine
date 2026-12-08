@@ -17,7 +17,7 @@ vi.mock("@/db/client", async () => {
 });
 
 import { db, games, user } from "@/db/client";
-import { createAiGame, saveAiGame } from "../../game/aiGames";
+import { createAiGame, saveAiGame } from "../aiGames";
 import { getReplay, listHistory } from "../history";
 import {
   createChallenge,

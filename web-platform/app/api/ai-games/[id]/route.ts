@@ -1,4 +1,4 @@
-import { saveAiGame } from "@/lib/game/aiGames";
+import { saveAiGame } from "@/lib/server/aiGames";
 import { readJson, requireUser, respond } from "@/lib/game/http";
 
 export const dynamic = "force-dynamic";
