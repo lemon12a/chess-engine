@@ -1,5 +1,5 @@
 import { getSessionUser, respond } from "@/lib/server/http";
-import { getMe } from "@/lib/server/games/service";
+import { getMe } from "@/lib/server/games";
 import type { MeInfo } from "@/lib/types/types";
 
 export const dynamic = "force-dynamic";

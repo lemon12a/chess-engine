@@ -3,7 +3,7 @@ import { readJson, requireUser, respond, str } from "@/lib/server/http";
 import {
   createChallenge,
   listOpenChallenges,
-} from "@/lib/server/games/service";
+} from "@/lib/server/games";
 import { getTimeControl } from "@/lib/chess/timeControls";
 
 export const dynamic = "force-dynamic";

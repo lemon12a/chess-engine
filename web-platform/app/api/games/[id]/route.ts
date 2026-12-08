@@ -1,5 +1,5 @@
-import { getSessionUser, respond } from "@/lib/game/http";
-import { getGameView } from "@/lib/server/games/service";
+import { getSessionUser, respond } from "@/lib/server/http";
+import { getGameView } from "@/lib/server/games";
 
 export const dynamic = "force-dynamic";
 

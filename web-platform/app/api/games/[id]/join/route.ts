@@ -1,5 +1,5 @@
-import { requireUser, respond } from "@/lib/game/http";
-import { getGameView, joinGame } from "@/lib/server/games/service";
+import { requireUser, respond } from "@/lib/server/http";
+import { getGameView, joinGame } from "@/lib/server/games";
 
 export const dynamic = "force-dynamic";
 
