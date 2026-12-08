@@ -29,7 +29,7 @@ const AI_SERVICE_URL =
   process.env.NEXT_PUBLIC_AI_SERVICE_URL ?? "http://localhost:8000";
 const MIN_THINK_MS = 1000; // AI "suy nghĩ" tối thiểu 1 giây cho tự nhiên
 
-interface ChessBoardProps {
+interface AiGameProps {
   humanColor: Color;
   levelId: string;
   levelLabel: string;
@@ -50,11 +50,7 @@ function delay(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export function ChessBoard({
-  humanColor,
-  levelId,
-  levelLabel,
-}: ChessBoardProps) {
+export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
   // Một đối tượng Chess duy nhất cho cả ván; `setVersion` chỉ dùng để ép render
   // lại mỗi khi thế cờ thay đổi.
   const [game] = useState(() => new Chess());
