@@ -29,7 +29,12 @@ export const LOBBY_FRESH_MS = 15_000;
 /** Mục trong hàng chờ không poll quá chừng này thì coi là đã rời. */
 export const QUEUE_STALE_MS = 10_000;
 /** Phạm vi Elo khi ghép trận: mở rộng dần theo thời gian chờ. */
-export const MATCH_WINDOW = { base: 150, step: 75, intervalMs: 5_000, max: 800 };
+export const MATCH_WINDOW = {
+  base: 150,
+  step: 75,
+  intervalMs: 5_000,
+  max: 800,
+};
 
 /** Độ trễ mặc định khi khán giả xem ván (người chơi không bị trễ). */
 export const DEFAULT_SPECTATOR_DELAY_MS = 10_000;

@@ -3,11 +3,23 @@ import { ratings, games } from "@/db/schema";
 import { ClockState, Termination, settleClock } from "@/lib/chess/clock";
 import { computeElo } from "@/lib/chess/elo";
 import { displayName } from "@/lib/chess/names";
-import { Outcome, normalizeOutcome, buildPgn, timeoutOutcome, replay } from "@/lib/chess/rules";
+import {
+  Outcome,
+  normalizeOutcome,
+  buildPgn,
+  timeoutOutcome,
+  replay,
+} from "@/lib/chess/rules";
 import { and, inArray, eq, asc, sql } from "drizzle-orm";
 import { AnyPgColumn } from "drizzle-orm/pg-core";
 import { Tx } from "../time";
-import { GameRow, GamePatch, clockColumns, ensureRating, clockStateOf } from "./shared";
+import {
+  GameRow,
+  GamePatch,
+  clockColumns,
+  ensureRating,
+  clockStateOf,
+} from "./shared";
 
 export async function finishGame(
   tx: Tx,

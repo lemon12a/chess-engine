@@ -11,24 +11,42 @@ import { aiGames, db, games, matchQueue, ratings } from "@/db/client";
  *   trộn Elo của hai danh tính. Các ván cũ của khách vẫn còn nhưng mất tên người chơi
  *   (khoá ngoại ON DELETE SET NULL).
  */
-export async function transferGuestData(fromId: string, toId: string): Promise<void> {
+export async function transferGuestData(
+  fromId: string,
+  toId: string,
+): Promise<void> {
   await db.transaction(async (tx) => {
     await tx.delete(matchQueue).where(eq(matchQueue.userId, fromId));
-    await tx.update(aiGames).set({ userId: toId }).where(eq(aiGames.userId, fromId));
+    await tx
+      .update(aiGames)
+      .set({ userId: toId })
+      .where(eq(aiGames.userId, fromId));
 
     const [hasGames] = await tx
       .select({ id: games.id })
       .from(games)
       .where(or(eq(games.whitePlayerId, toId), eq(games.blackPlayerId, toId)))
       .limit(1);
-    const existing = await tx.select().from(ratings).where(eq(ratings.userId, toId));
+    const existing = await tx
+      .select()
+      .from(ratings)
+      .where(eq(ratings.userId, toId));
     const isFreshAccount =
       !hasGames && existing.every((row) => row.gamesPlayed === 0);
     if (!isFreshAccount) return;
 
     await tx.delete(ratings).where(eq(ratings.userId, toId));
-    await tx.update(ratings).set({ userId: toId }).where(eq(ratings.userId, fromId));
-    await tx.update(games).set({ whitePlayerId: toId }).where(eq(games.whitePlayerId, fromId));
-    await tx.update(games).set({ blackPlayerId: toId }).where(eq(games.blackPlayerId, fromId));
+    await tx
+      .update(ratings)
+      .set({ userId: toId })
+      .where(eq(ratings.userId, fromId));
+    await tx
+      .update(games)
+      .set({ whitePlayerId: toId })
+      .where(eq(games.whitePlayerId, fromId));
+    await tx
+      .update(games)
+      .set({ blackPlayerId: toId })
+      .where(eq(games.blackPlayerId, fromId));
   });
 }

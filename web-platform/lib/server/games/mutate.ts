@@ -7,7 +7,14 @@ import { Side, detectTermination } from "@/lib/chess/clock";
 import { GameError } from "../errors";
 import { Tx, dbNowMs } from "../time";
 import { endByTermination } from "./finish";
-import { GameRow, assertGameId, lockGame, sideOfUser, loadSans, clockStateOf } from "./shared";
+import {
+  GameRow,
+  assertGameId,
+  lockGame,
+  sideOfUser,
+  loadSans,
+  clockStateOf,
+} from "./shared";
 
 export interface MutationContext {
   tx: Tx;

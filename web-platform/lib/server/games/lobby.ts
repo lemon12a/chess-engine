@@ -6,7 +6,11 @@ import { user } from "@/auth-schema";
 import { db } from "@/db/client";
 import { games, ratings } from "@/db/schema";
 import { Side } from "@/lib/chess/clock";
-import { LOBBY_FRESH_MS, RATING_CATEGORY, DEFAULT_RATING } from "@/lib/chess/constants";
+import {
+  LOBBY_FRESH_MS,
+  RATING_CATEGORY,
+  DEFAULT_RATING,
+} from "@/lib/chess/constants";
 import { displayName } from "@/lib/chess/names";
 import { formatTimeControl } from "@/lib/chess/timeControls";
 import { OpenChallenge, LiveGameSummary, MeInfo } from "@/lib/types/types";

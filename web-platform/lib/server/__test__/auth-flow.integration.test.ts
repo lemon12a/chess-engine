@@ -22,7 +22,10 @@ import { GET as gamesGet, POST as gamesPost } from "@/app/api/games/route";
 import { GET as gameGet } from "@/app/api/games/[id]/route";
 import { POST as joinPost } from "@/app/api/games/[id]/join/route";
 import { POST as movePost } from "@/app/api/games/[id]/move/route";
-import { GET as matchGet, POST as matchPost } from "@/app/api/matchmaking/route";
+import {
+  GET as matchGet,
+  POST as matchPost,
+} from "@/app/api/matchmaking/route";
 import { GET as watchGet } from "@/app/api/watch/route";
 
 const ORIGIN = "http://localhost:3000";
@@ -54,7 +57,11 @@ async function signInAsGuest(): Promise<string> {
   return cookieFrom(response);
 }
 
-const call = (cookie: string, path: string, init: { method?: string; body?: unknown } = {}) =>
+const call = (
+  cookie: string,
+  path: string,
+  init: { method?: string; body?: unknown } = {},
+) =>
   new Request(`${ORIGIN}${path}`, {
     method: init.method ?? "GET",
     headers: { cookie, origin: ORIGIN, "content-type": "application/json" },
@@ -82,7 +89,12 @@ describe("khách vào chơi qua HTTP thật", () => {
   it("chưa có phiên: /api/me trả về user null; tạo ván bị từ chối 401", async () => {
     const me = await json(await meRoute(call("", "/api/me")));
     expect(me.user).toBeNull();
-    const response = await gamesPost(call("", "/api/games", { method: "POST", body: { timeControlId: "5+0" } }));
+    const response = await gamesPost(
+      call("", "/api/games", {
+        method: "POST",
+        body: { timeControlId: "5+0" },
+      }),
+    );
     expect(response.status).toBe(401);
     expect((await json(response)).error.code).toBe("unauthorized");
   });
@@ -92,27 +104,58 @@ describe("khách vào chơi qua HTTP thật", () => {
     const black = await signInAsGuest();
 
     const created = await json(
-      await gamesPost(call(white, "/api/games", { method: "POST", body: { timeControlId: "5+0", color: "w", rated: true, isPublic: true } })),
+      await gamesPost(
+        call(white, "/api/games", {
+          method: "POST",
+          body: {
+            timeControlId: "5+0",
+            color: "w",
+            rated: true,
+            isPublic: true,
+          },
+        }),
+      ),
     );
     expect(created.id).toBeTruthy();
 
     const open = await json(await gamesGet());
-    expect(open.challenges.map((c: { id: string }) => c.id)).toContain(created.id);
+    expect(open.challenges.map((c: { id: string }) => c.id)).toContain(
+      created.id,
+    );
 
     // người chưa đăng nhập xem được ván nhưng không vào chơi được
-    const peek = await json(await gameGet(call("", `/api/games/${created.id}`), ctx(created.id)));
+    const peek = await json(
+      await gameGet(call("", `/api/games/${created.id}`), ctx(created.id)),
+    );
     expect(peek.game.status).toBe("waiting");
     expect(peek.game.viewer.side).toBeNull();
-    const denied = await joinPost(call("", `/api/games/${created.id}/join`, { method: "POST" }), ctx(created.id));
+    const denied = await joinPost(
+      call("", `/api/games/${created.id}/join`, { method: "POST" }),
+      ctx(created.id),
+    );
     expect(denied.status).toBe(401);
 
-    const joined = await json(await joinPost(call(black, `/api/games/${created.id}/join`, { method: "POST" }), ctx(created.id)));
+    const joined = await json(
+      await joinPost(
+        call(black, `/api/games/${created.id}/join`, { method: "POST" }),
+        ctx(created.id),
+      ),
+    );
     expect(joined.game.status).toBe("ongoing");
     expect(joined.game.viewer.side).toBe("b");
 
-    const play = async (cookie: string, from: string, to: string, ply: number, promotion?: string) => {
+    const play = async (
+      cookie: string,
+      from: string,
+      to: string,
+      ply: number,
+      promotion?: string,
+    ) => {
       const response = await movePost(
-        call(cookie, `/api/games/${created.id}/move`, { method: "POST", body: { from, to, promotion, expectedPly: ply } }),
+        call(cookie, `/api/games/${created.id}/move`, {
+          method: "POST",
+          body: { from, to, promotion, expectedPly: ply },
+        }),
         ctx(created.id),
       );
       return { status: response.status, body: await json(response) };
@@ -127,7 +170,11 @@ describe("khách vào chơi qua HTTP thật", () => {
     expect((await play(white, "g2", "g4", 2)).status).toBe(200);
     const last = await play(black, "d8", "h4", 3);
     expect(last.status).toBe(200);
-    expect(last.body.game).toMatchObject({ status: "finished", result: "black", reason: "checkmate" });
+    expect(last.body.game).toMatchObject({
+      status: "finished",
+      result: "black",
+      reason: "checkmate",
+    });
     expect(last.body.game.black.ratingAfter).toBe(1020);
 
     const meBlack = await json(await meRoute(call(black, "/api/me")));
@@ -138,15 +185,31 @@ describe("khách vào chơi qua HTTP thật", () => {
   it("ghép trận qua HTTP: hai khách cùng thể thức vào cùng một ván", async () => {
     const a = await signInAsGuest();
     const b = await signInAsGuest();
-    const first = await json(await matchPost(call(a, "/api/matchmaking", { method: "POST", body: { timeControlId: "3+2" } })));
+    const first = await json(
+      await matchPost(
+        call(a, "/api/matchmaking", {
+          method: "POST",
+          body: { timeControlId: "3+2" },
+        }),
+      ),
+    );
     expect(first.state).toBe("searching");
-    const second = await json(await matchPost(call(b, "/api/matchmaking", { method: "POST", body: { timeControlId: "3+2" } })));
+    const second = await json(
+      await matchPost(
+        call(b, "/api/matchmaking", {
+          method: "POST",
+          body: { timeControlId: "3+2" },
+        }),
+      ),
+    );
     expect(second.state).toBe("matched");
     const fromA = await json(await matchGet(call(a, "/api/matchmaking")));
     expect(fromA).toEqual(second);
 
     const live = await json(await watchGet());
-    expect(live.games.map((g: { id: string }) => g.id)).toContain(second.gameId);
+    expect(live.games.map((g: { id: string }) => g.id)).toContain(
+      second.gameId,
+    );
   });
 });
 
@@ -154,15 +217,40 @@ describe("khách đăng ký tài khoản: giữ Elo", () => {
   it("đăng ký mới → Elo và ván của khách chuyển sang tài khoản mới, tài khoản khách bị xoá", async () => {
     const guestCookie = await signInAsGuest();
     const opponentCookie = await signInAsGuest();
-    const guestId = (await json(await meRoute(call(guestCookie, "/api/me")))).user.id;
+    const guestId = (await json(await meRoute(call(guestCookie, "/api/me"))))
+      .user.id;
 
     // khách thắng một ván xếp hạng
     const created = await json(
-      await gamesPost(call(opponentCookie, "/api/games", { method: "POST", body: { timeControlId: "5+0", color: "w", rated: true, isPublic: false } })),
+      await gamesPost(
+        call(opponentCookie, "/api/games", {
+          method: "POST",
+          body: {
+            timeControlId: "5+0",
+            color: "w",
+            rated: true,
+            isPublic: false,
+          },
+        }),
+      ),
     );
-    await joinPost(call(guestCookie, `/api/games/${created.id}/join`, { method: "POST" }), ctx(created.id));
-    const step = async (cookie: string, from: string, to: string, ply: number) =>
-      movePost(call(cookie, `/api/games/${created.id}/move`, { method: "POST", body: { from, to, expectedPly: ply } }), ctx(created.id));
+    await joinPost(
+      call(guestCookie, `/api/games/${created.id}/join`, { method: "POST" }),
+      ctx(created.id),
+    );
+    const step = async (
+      cookie: string,
+      from: string,
+      to: string,
+      ply: number,
+    ) =>
+      movePost(
+        call(cookie, `/api/games/${created.id}/move`, {
+          method: "POST",
+          body: { from, to, expectedPly: ply },
+        }),
+        ctx(created.id),
+      );
     await step(opponentCookie, "f2", "f3", 0);
     await step(guestCookie, "e7", "e5", 1);
     await step(opponentCookie, "g2", "g4", 2);
@@ -174,8 +262,16 @@ describe("khách đăng ký tài khoản: giữ Elo", () => {
     const signUp = await auth.handler(
       new Request(`${ORIGIN}/api/auth/sign-up/email`, {
         method: "POST",
-        headers: { cookie: guestCookie, origin: ORIGIN, "content-type": "application/json" },
-        body: JSON.stringify({ name: "Người Thật", email: "real@test.local", password: "matkhau-du-dai-123" }),
+        headers: {
+          cookie: guestCookie,
+          origin: ORIGIN,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          name: "Người Thật",
+          email: "real@test.local",
+          password: "matkhau-du-dai-123",
+        }),
       }),
     );
     expect(signUp.status).toBe(200);
@@ -188,9 +284,18 @@ describe("khách đăng ký tài khoản: giữ Elo", () => {
     expect(after.rating).toBe(1020);
     expect(after.gamesPlayed).toBe(1);
 
-    expect(await db.select().from(user).where(eq(user.id, guestId))).toHaveLength(0);
-    const [game] = await db.select().from(games).where(eq(games.id, created.id));
+    expect(
+      await db.select().from(user).where(eq(user.id, guestId)),
+    ).toHaveLength(0);
+    const [game] = await db
+      .select()
+      .from(games)
+      .where(eq(games.id, created.id));
     expect(game.blackPlayerId).toBe(after.user.id);
-    expect((await db.select().from(ratings).where(eq(ratings.userId, after.user.id)))[0].rating).toBe(1020);
+    expect(
+      (
+        await db.select().from(ratings).where(eq(ratings.userId, after.user.id))
+      )[0].rating,
+    ).toBe(1020);
   });
 });

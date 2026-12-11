@@ -5,8 +5,20 @@
 import { user } from "@/auth-schema";
 import { db } from "@/db/client";
 import { games, ratings, moves } from "@/db/schema";
-import { detectTermination, projectClock, activeSide, isOffline, silentFor } from "@/lib/chess/clock";
-import { HEARTBEAT_WRITE_MS, WAITING_EXPIRE_MS, DEFAULT_RATING, CLOCK_START_PLY, ABANDON_MS } from "@/lib/chess/constants";
+import {
+  detectTermination,
+  projectClock,
+  activeSide,
+  isOffline,
+  silentFor,
+} from "@/lib/chess/clock";
+import {
+  HEARTBEAT_WRITE_MS,
+  WAITING_EXPIRE_MS,
+  DEFAULT_RATING,
+  CLOCK_START_PLY,
+  ABANDON_MS,
+} from "@/lib/chess/constants";
 import { displayName } from "@/lib/chess/names";
 import { formatTimeControl } from "@/lib/chess/timeControls";
 import { GameView, GameStatus, PlayerInfo } from "@/lib/types/types";
@@ -14,7 +26,17 @@ import { eq, inArray, and, asc } from "drizzle-orm";
 import { GameError } from "../errors";
 import { dbNowMs } from "../time";
 import { finishGame, endByTermination } from "./finish";
-import { sideOfUser, clockStateOf, lockGame, seenColumn, loadSans, touchRow, Reader, GameRow, assertGameId } from "./shared";
+import {
+  sideOfUser,
+  clockStateOf,
+  lockGame,
+  seenColumn,
+  loadSans,
+  touchRow,
+  Reader,
+  GameRow,
+  assertGameId,
+} from "./shared";
 
 /**
  * Mỗi lượt poll gọi hàm này. Hầu hết lượt chỉ đọc; chỉ ghi khi (a) ván lẽ ra

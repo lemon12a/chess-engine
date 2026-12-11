@@ -1,13 +1,26 @@
 import { db } from "@/db/client";
 import { moves, games } from "@/db/schema";
-import { activeSide, applyMoveToClock, settleClock, otherSide } from "@/lib/chess/clock";
+import {
+  activeSide,
+  applyMoveToClock,
+  settleClock,
+  otherSide,
+} from "@/lib/chess/clock";
 import { replay, positionOutcome } from "@/lib/chess/rules";
 import { eq } from "drizzle-orm";
 import { GameError } from "../errors";
 import { dbNowMs } from "../time";
 import { finishGame } from "./finish";
 import { mutateOngoing } from "./mutate";
-import { clockStateOf, clockColumns, seenColumn, assertGameId, lockGame, sideOfUser, touchRow } from "./shared";
+import {
+  clockStateOf,
+  clockColumns,
+  seenColumn,
+  assertGameId,
+  lockGame,
+  sideOfUser,
+  touchRow,
+} from "./shared";
 
 export interface MoveInput {
   from: string;

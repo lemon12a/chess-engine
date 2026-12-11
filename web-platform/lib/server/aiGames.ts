@@ -20,7 +20,8 @@ import {
 /** Chặn dữ liệu bất thường; ván cờ thật hiếm khi vượt quá vài trăm nước. */
 export const MAX_AI_GAME_PLIES = 1000;
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface AiGameSaved {
   id: string;
@@ -55,7 +56,10 @@ export async function createAiGame(
     throw new GameError("bad_request", "Màu quân không hợp lệ.");
   }
   const levelId = input.levelId;
-  if (typeof levelId !== "string" || !LEVELS.some((level) => level.id === levelId)) {
+  if (
+    typeof levelId !== "string" ||
+    !LEVELS.some((level) => level.id === levelId)
+  ) {
     throw new GameError("bad_request", "Mức độ AI không hợp lệ.");
   }
   const [row] = await db
@@ -75,7 +79,9 @@ export async function saveAiGame(
   if (
     !Array.isArray(sans) ||
     sans.length > MAX_AI_GAME_PLIES ||
-    !sans.every((san) => typeof san === "string" && san.length > 0 && san.length < 16)
+    !sans.every(
+      (san) => typeof san === "string" && san.length > 0 && san.length < 16,
+    )
   ) {
     throw new GameError("bad_request", "Danh sách nước đi không hợp lệ.");
   }
@@ -102,14 +108,21 @@ export async function saveAiGame(
     // Ván đã kết thúc thì kết quả được chốt, không sửa nữa (lưu lại y hệt thì bỏ qua).
     if (row.status === "finished") {
       if (JSON.stringify(row.sans) === JSON.stringify(moveList)) return saved();
-      throw new GameError("invalid_state", "Ván này đã kết thúc, không thể sửa.", 409);
+      throw new GameError(
+        "invalid_state",
+        "Ván này đã kết thúc, không thể sửa.",
+        409,
+      );
     }
 
     let chess;
     try {
       chess = replay(moveList);
     } catch {
-      throw new GameError("bad_request", "Danh sách nước đi có nước không hợp lệ.");
+      throw new GameError(
+        "bad_request",
+        "Danh sách nước đi có nước không hợp lệ.",
+      );
     }
 
     let outcome: Outcome | null = positionOutcome(chess);

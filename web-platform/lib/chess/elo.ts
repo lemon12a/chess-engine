@@ -32,7 +32,9 @@ export function computeElo(
 ): EloOutcome {
   const whiteExpected = expectedScore(white.rating, black.rating);
   const blackExpected = 1 - whiteExpected;
-  const whiteDelta = Math.round(kFactor(white.gamesPlayed) * (whiteScore - whiteExpected));
+  const whiteDelta = Math.round(
+    kFactor(white.gamesPlayed) * (whiteScore - whiteExpected),
+  );
   const blackDelta = Math.round(
     kFactor(black.gamesPlayed) * (1 - whiteScore - blackExpected),
   );

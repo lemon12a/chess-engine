@@ -14,8 +14,10 @@ export async function dbNowMs(exec: Pick<Db, "execute">): Promise<number> {
     sql`select (extract(epoch from clock_timestamp()) * 1000)::float8 as now`,
   );
   // postgres-js trả về mảng dòng, một số driver khác trả về { rows }.
-  const rows = (Array.isArray(result)
-    ? result
-    : (result as unknown as { rows: unknown[] }).rows) as { now: number | string }[];
+  const rows = (
+    Array.isArray(result)
+      ? result
+      : (result as unknown as { rows: unknown[] }).rows
+  ) as { now: number | string }[];
   return Math.floor(Number(rows[0].now));
 }

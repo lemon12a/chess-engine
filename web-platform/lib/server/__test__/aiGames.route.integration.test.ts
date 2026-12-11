@@ -55,52 +55,95 @@ describe("API lưu ván với AI", () => {
   it("khách tạo ván, lưu từng bước và nhận kết quả chiếu bí", async () => {
     const cookie = await signInAsGuest();
     const created = await (
-      await createPost(call(cookie, "POST", "/api/ai-games", { humanColor: "b", levelId: "2" }))
+      await createPost(
+        call(cookie, "POST", "/api/ai-games", {
+          humanColor: "b",
+          levelId: "2",
+        }),
+      )
     ).json();
     expect(created.id).toBeTruthy();
 
     const step1 = await (
-      await savePut(call(cookie, "PUT", `/api/ai-games/${created.id}`, { sans: ["f3", "e5"] }), ctx(created.id))
+      await savePut(
+        call(cookie, "PUT", `/api/ai-games/${created.id}`, {
+          sans: ["f3", "e5"],
+        }),
+        ctx(created.id),
+      )
     ).json();
     expect(step1.game).toMatchObject({ status: "ongoing", plyCount: 2 });
 
     const step2 = await (
       await savePut(
-        call(cookie, "PUT", `/api/ai-games/${created.id}`, { sans: ["f3", "e5", "g4", "Qh4#"] }),
+        call(cookie, "PUT", `/api/ai-games/${created.id}`, {
+          sans: ["f3", "e5", "g4", "Qh4#"],
+        }),
         ctx(created.id),
       )
     ).json();
-    expect(step2.game).toMatchObject({ status: "finished", result: "black", reason: "checkmate" });
+    expect(step2.game).toMatchObject({
+      status: "finished",
+      result: "black",
+      reason: "checkmate",
+    });
   });
 
   it("khách khác không lưu được vào ván này (404), dữ liệu sai bị 400", async () => {
     const owner = await signInAsGuest();
     const stranger = await signInAsGuest();
     const { id } = await (
-      await createPost(call(owner, "POST", "/api/ai-games", { humanColor: "w", levelId: "1" }))
+      await createPost(
+        call(owner, "POST", "/api/ai-games", { humanColor: "w", levelId: "1" }),
+      )
     ).json();
-    const denied = await savePut(call(stranger, "PUT", `/api/ai-games/${id}`, { sans: ["e4"] }), ctx(id));
+    const denied = await savePut(
+      call(stranger, "PUT", `/api/ai-games/${id}`, { sans: ["e4"] }),
+      ctx(id),
+    );
     expect(denied.status).toBe(404);
-    const bad = await savePut(call(owner, "PUT", `/api/ai-games/${id}`, { sans: ["e4", "e4"] }), ctx(id));
+    const bad = await savePut(
+      call(owner, "PUT", `/api/ai-games/${id}`, { sans: ["e4", "e4"] }),
+      ctx(id),
+    );
     expect(bad.status).toBe(400);
   });
 
   it("khách thấy ván vừa chơi trong lịch sử; chưa đăng nhập thì lịch sử rỗng", async () => {
     const cookie = await signInAsGuest();
     const { id } = await (
-      await createPost(call(cookie, "POST", "/api/ai-games", { humanColor: "w", levelId: "2" }))
+      await createPost(
+        call(cookie, "POST", "/api/ai-games", {
+          humanColor: "w",
+          levelId: "2",
+        }),
+      )
     ).json();
-    await savePut(call(cookie, "PUT", `/api/ai-games/${id}`, { sans: ["e4", "e5"] }), ctx(id));
+    await savePut(
+      call(cookie, "PUT", `/api/ai-games/${id}`, { sans: ["e4", "e5"] }),
+      ctx(id),
+    );
 
-    const all = await (await historyGet(call(cookie, "GET", "/api/history?type=all"))).json();
+    const all = await (
+      await historyGet(call(cookie, "GET", "/api/history?type=all"))
+    ).json();
     expect(all.isGuest).toBe(true);
     expect(all.items).toHaveLength(1);
-    expect(all.items[0]).toMatchObject({ kind: "ai", id, outcome: "unfinished", plyCount: 2 });
+    expect(all.items[0]).toMatchObject({
+      kind: "ai",
+      id,
+      outcome: "unfinished",
+      plyCount: 2,
+    });
 
-    const pvpOnly = await (await historyGet(call(cookie, "GET", "/api/history?type=pvp"))).json();
+    const pvpOnly = await (
+      await historyGet(call(cookie, "GET", "/api/history?type=pvp"))
+    ).json();
     expect(pvpOnly.items).toHaveLength(0);
 
-    const anonymous = await (await historyGet(call("", "GET", "/api/history"))).json();
+    const anonymous = await (
+      await historyGet(call("", "GET", "/api/history"))
+    ).json();
     expect(anonymous.items).toEqual([]);
   });
 });

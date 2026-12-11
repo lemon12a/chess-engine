@@ -6,7 +6,11 @@ import {
   settleClock,
   type ClockState,
 } from "../clock";
-import { ABANDON_MS, DISCONNECT_BUDGET_MS, FIRST_MOVE_TIMEOUT_MS } from "../constants";
+import {
+  ABANDON_MS,
+  DISCONNECT_BUDGET_MS,
+  FIRST_MOVE_TIMEOUT_MS,
+} from "../constants";
 
 const T0 = 1_000_000;
 
@@ -23,7 +27,10 @@ function state(over: Partial<ClockState> = {}): ClockState {
 
 describe("projectClock", () => {
   it("trừ thời gian trôi của bên đang đi, bên kia giữ nguyên", () => {
-    const p = projectClock(state({ seenMs: { w: T0 + 10_000, b: T0 + 10_000 } }), T0 + 10_000);
+    const p = projectClock(
+      state({ seenMs: { w: T0 + 10_000, b: T0 + 10_000 } }),
+      T0 + 10_000,
+    );
     expect(p.remainingMs).toEqual({ w: 50_000, b: 60_000 });
     expect(p.ticking).toBe("w");
     expect(p.flagged).toBeNull();
@@ -120,12 +127,20 @@ describe("applyMoveToClock", () => {
 
 describe("detectTermination", () => {
   it("không có gì khi ván bình thường", () => {
-    expect(detectTermination(state({ seenMs: { w: T0 + 3_000, b: T0 + 3_000 } }), T0 + 3_000)).toBeNull();
+    expect(
+      detectTermination(
+        state({ seenMs: { w: T0 + 3_000, b: T0 + 3_000 } }),
+        T0 + 3_000,
+      ),
+    ).toBeNull();
   });
 
   it("hết giờ", () => {
     const s = state({ seenMs: { w: T0 + 61_000, b: T0 + 61_000 } });
-    expect(detectTermination(s, T0 + 61_000)).toEqual({ kind: "timeout", loser: "w" });
+    expect(detectTermination(s, T0 + 61_000)).toEqual({
+      kind: "timeout",
+      loser: "w",
+    });
   });
 
   it("một bên im lặng quá hạn thì thua (bỏ cuộc)", () => {
@@ -136,12 +151,17 @@ describe("detectTermination", () => {
 
   it("im lặng quá hạn nhưng chưa tới hạn thì chưa kết thúc", () => {
     const now = T0 + ABANDON_MS - 1;
-    const s = state({ seenMs: { w: T0, b: now }, remainingMs: { w: 600_000, b: 600_000 } });
+    const s = state({
+      seenMs: { w: T0, b: now },
+      remainingMs: { w: 600_000, b: 600_000 },
+    });
     expect(detectTermination(s, now)).toBeNull();
   });
 
   it("cả hai cùng mất kết nối thì huỷ ván", () => {
-    expect(detectTermination(state(), T0 + ABANDON_MS + 1)).toEqual({ kind: "both_gone" });
+    expect(detectTermination(state(), T0 + ABANDON_MS + 1)).toEqual({
+      kind: "both_gone",
+    });
   });
 
   it("không ai đi nước đầu trong hạn thì huỷ", () => {

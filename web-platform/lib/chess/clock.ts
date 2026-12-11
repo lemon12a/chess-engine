@@ -36,8 +36,11 @@ export interface ClockState {
 export const silentFor = (state: ClockState, side: Side, now: number): number =>
   Math.max(0, now - state.seenMs[side]);
 
-export const isOffline = (state: ClockState, side: Side, now: number): boolean =>
-  silentFor(state, side, now) > PRESENCE_TIMEOUT_MS;
+export const isOffline = (
+  state: ClockState,
+  side: Side,
+  now: number,
+): boolean => silentFor(state, side, now) > PRESENCE_TIMEOUT_MS;
 
 /**
  * Phần thời gian (trong khoảng clockAtMs..now) mà đồng hồ của `side` được đóng

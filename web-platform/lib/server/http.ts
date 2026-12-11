@@ -19,10 +19,14 @@ export async function requireUser(request: Request) {
   return sessionUser;
 }
 
-export async function readJson(request: Request): Promise<Record<string, unknown>> {
+export async function readJson(
+  request: Request,
+): Promise<Record<string, unknown>> {
   try {
     const body = await request.json();
-    return body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+    return body && typeof body === "object"
+      ? (body as Record<string, unknown>)
+      : {};
   } catch {
     return {};
   }
@@ -41,7 +45,12 @@ export async function respond<T>(handler: () => Promise<T>): Promise<Response> {
     }
     console.error(error);
     return NextResponse.json(
-      { error: { code: "internal", message: "Có lỗi xảy ra, vui lòng thử lại." } },
+      {
+        error: {
+          code: "internal",
+          message: "Có lỗi xảy ra, vui lòng thử lại.",
+        },
+      },
       { status: 500 },
     );
   }

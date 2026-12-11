@@ -10,7 +10,9 @@ export interface TimeControl {
 
 export function formatTimeControl(baseMs: number, incrementMs: number): string {
   const base =
-    baseMs % 60_000 === 0 ? `${baseMs / 60_000}` : `${(baseMs / 1000).toFixed(0)}s`;
+    baseMs % 60_000 === 0
+      ? `${baseMs / 60_000}`
+      : `${(baseMs / 1000).toFixed(0)}s`;
   return `${base}+${Math.round(incrementMs / 1000)}`;
 }
 

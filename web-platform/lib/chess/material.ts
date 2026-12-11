@@ -36,7 +36,7 @@ export function analyzeMaterial(board: Board) {
   const score = (color: Color) =>
     (Object.keys(PIECE_VALUE) as PieceSymbol[]).reduce(
       (sum, type) => sum + counts[color][type] * PIECE_VALUE[type],
-      0
+      0,
     );
 
   // Các quân của ĐỐI THỦ mà `color` đã bắt được
@@ -45,8 +45,8 @@ export function analyzeMaterial(board: Board) {
     return CAPTURE_ORDER.flatMap((type) =>
       Array.from(
         { length: Math.max(0, START_COUNTS[type] - counts[opponent][type]) },
-        () => type
-      )
+        () => type,
+      ),
     );
   };
 

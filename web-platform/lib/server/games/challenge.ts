@@ -1,13 +1,24 @@
 import { db } from "@/db/client";
 import { games } from "@/db/schema";
 import { Side } from "@/lib/chess/clock";
-import { DEFAULT_SPECTATOR_DELAY_MS, WAITING_EXPIRE_MS } from "@/lib/chess/constants";
+import {
+  DEFAULT_SPECTATOR_DELAY_MS,
+  WAITING_EXPIRE_MS,
+} from "@/lib/chess/constants";
 import { ratingCategoryFor } from "@/lib/chess/timeControls";
 import { eq } from "drizzle-orm";
 import { GameError } from "../errors";
 import { dbNowMs } from "../time";
 import { finishGame } from "./finish";
-import { lockUsers, findOngoingGameId, abortWaitingGamesOf, assertGameId, lockGame, sideOfUser, clockStateOf } from "./shared";
+import {
+  lockUsers,
+  findOngoingGameId,
+  abortWaitingGamesOf,
+  assertGameId,
+  lockGame,
+  sideOfUser,
+  clockStateOf,
+} from "./shared";
 
 export interface CreateChallengeOptions {
   baseMs: number;

@@ -56,9 +56,12 @@ export function positionOutcome(chess: Chess): Outcome | null {
     };
   }
   if (chess.isStalemate()) return { result: "draw", reason: "stalemate" };
-  if (chess.isInsufficientMaterial()) return { result: "draw", reason: "insufficient" };
-  if (chess.isThreefoldRepetition()) return { result: "draw", reason: "repetition" };
-  if (chess.isDrawByFiftyMoves()) return { result: "draw", reason: "fifty_move" };
+  if (chess.isInsufficientMaterial())
+    return { result: "draw", reason: "insufficient" };
+  if (chess.isThreefoldRepetition())
+    return { result: "draw", reason: "repetition" };
+  if (chess.isDrawByFiftyMoves())
+    return { result: "draw", reason: "fifty_move" };
   return null;
 }
 
@@ -89,7 +92,8 @@ export function buildPgn(
   headers: Record<string, string>,
 ): string {
   const chess = new Chess();
-  for (const [key, value] of Object.entries(headers)) chess.setHeader(key, value);
+  for (const [key, value] of Object.entries(headers))
+    chess.setHeader(key, value);
   for (const san of sans) chess.move(san);
   return chess.pgn();
 }
