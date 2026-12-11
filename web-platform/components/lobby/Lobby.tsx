@@ -112,7 +112,9 @@ export function Lobby() {
         setProgress({ waitedMs: status.waitedMs, windowElo: status.windowElo });
       } catch (caught) {
         if (cancelled) return;
-        setError(caught instanceof Error ? caught.message : "Có lỗi xảy ra.");
+        setError(
+          caught instanceof Error ? caught.message : "Something went wrong.",
+        );
         setSearchingId(null);
         return;
       }
@@ -141,7 +143,9 @@ export function Lobby() {
           return;
         }
       }
-      setError(caught instanceof Error ? caught.message : "Có lỗi xảy ra.");
+      setError(
+        caught instanceof Error ? caught.message : "Something went wrong.",
+      );
     } finally {
       setBusy(false);
     }
@@ -187,8 +191,8 @@ export function Lobby() {
       <Group justify="space-between" wrap="nowrap">
         <Text size="sm" c="dimmed">
           {me?.user
-            ? `${me.user.name}${me.user.isGuest ? " (khách)" : ""}`
-            : "Bạn sẽ chơi với tư cách khách"}
+            ? `${me.user.name}${me.user.isGuest ? " (guest)" : ""}`
+            : "You will be signed in as a guest."}
         </Text>
         <Badge variant="light" size="lg">
           {me?.rating ?? 1000} Elo
@@ -199,20 +203,20 @@ export function Lobby() {
         <Alert
           color="brand"
           variant="light"
-          title="Bạn đang có một ván chưa kết thúc"
+          title="You are currently in a game"
         >
           <Button component={Link} href={`/game/${me.activeGameId}`} size="xs">
-            Quay lại ván cờ
+            Back to game
           </Button>
         </Alert>
       ) : me?.waitingGameId ? (
         <Alert
           color="brand"
           variant="light"
-          title="Bạn có một thách đấu đang chờ"
+          title="You have a pending challenge"
         >
           <Button component={Link} href={`/game/${me.waitingGameId}`} size="xs">
-            Xem thách đấu
+            Back to challenge
           </Button>
         </Alert>
       ) : null}
@@ -230,39 +234,39 @@ export function Lobby() {
 
       <Tabs defaultValue="human" keepMounted={false}>
         <Tabs.List grow mb="md">
-          <Tabs.Tab value="human">Chơi với người</Tabs.Tab>
-          <Tabs.Tab value="ai">Chơi với AI</Tabs.Tab>
+          <Tabs.Tab value="human">Play with players</Tabs.Tab>
+          <Tabs.Tab value="ai">Play with AI</Tabs.Tab>
         </Tabs.List>
 
         <Tabs.Panel value="human">
           <Stack gap="md">
             <Paper withBorder p="lg" radius="md" bg="dark.6">
               <Stack gap="sm">
-                <Text fw={600}>Ghép trận nhanh</Text>
+                <Text fw={600}>Match queue</Text>
                 {searchingTc ? (
                   <Stack gap="sm" align="center" py="md">
                     <Loader size="sm" />
                     <Text>
-                      Đang tìm đối thủ {searchingTc.label}…{" "}
-                      {Math.floor(progress.waitedMs / 1000)} giây
+                      Finding opponent {searchingTc.label}…{" "}
+                      {Math.floor(progress.waitedMs / 1000)} seconds
                     </Text>
                     {progress.windowElo > 0 ? (
                       <Text size="xs" c="dimmed">
-                        Chênh lệch Elo cho phép: ±{progress.windowElo}
+                        Estimated Elo different: ±{progress.windowElo}
                       </Text>
                     ) : null}
                     <Button
                       variant="default"
                       onClick={() => void cancelSearch()}
                     >
-                      Hủy tìm trận
+                      Cancel search
                     </Button>
                   </Stack>
                 ) : (
                   <>
                     <Text size="sm" c="dimmed">
-                      Ván xếp hạng, tính vào Elo. Hệ thống ghép bạn với người có
-                      Elo gần nhất.
+                      Rated games, counted toward Elo. You will be matched with
+                      the closest Elo player.
                     </Text>
                     <SimpleGrid cols={{ base: 2, xs: 3 }} spacing="xs">
                       {TIME_CONTROLS.map((tc) => (
@@ -292,9 +296,9 @@ export function Lobby() {
 
             <Paper withBorder p="lg" radius="md" bg="dark.6">
               <Stack gap="sm">
-                <Text fw={600}>Tạo thách đấu</Text>
+                <Text fw={600}>Create challenge</Text>
                 <Select
-                  label="Thể thức"
+                  label="Time control"
                   value={tcId}
                   onChange={(value) => value && setTcId(value)}
                   allowDeselect={false}
@@ -305,48 +309,48 @@ export function Lobby() {
                 />
                 <Stack gap={6}>
                   <Text size="sm" fw={500}>
-                    Bạn cầm quân
+                    Play as
                   </Text>
                   <SegmentedControl
                     fullWidth
                     value={color}
                     onChange={(value) => setColor(value as ColorChoice)}
                     data={[
-                      { value: "w", label: "Trắng" },
-                      { value: "b", label: "Đen" },
-                      { value: "random", label: "Ngẫu nhiên" },
+                      { value: "w", label: "White" },
+                      { value: "b", label: "Black" },
+                      { value: "random", label: "Random" },
                     ]}
                   />
                 </Stack>
                 <Switch
                   checked={rated}
                   onChange={(event) => setRated(event.currentTarget.checked)}
-                  label="Tính vào Elo"
+                  label="Rated"
                   description={
-                    rated ? "Ván xếp hạng" : "Ván giao hữu, không đổi Elo"
+                    rated ? "Rated game" : "Casual game, no Elo change"
                   }
                 />
                 <Switch
                   checked={isPublic}
                   onChange={(event) => setIsPublic(event.currentTarget.checked)}
-                  label="Hiện trên sảnh"
+                  label="List in lobby"
                   description={
-                    isPublic ? "Ai cũng nhận được" : "Chỉ người có đường dẫn"
+                    isPublic ? "Anyone can accept" : "Only people with the link"
                   }
                 />
                 <Button loading={busy} onClick={() => void createChallenge()}>
-                  Tạo thách đấu
+                  Create challenge
                 </Button>
               </Stack>
             </Paper>
 
             <Paper withBorder p="lg" radius="md" bg="dark.6">
               <Stack gap="xs">
-                <Text fw={600}>Thách đấu đang mở</Text>
+                <Text fw={600}>Open challenges</Text>
                 {challenges.length === 0 ? (
                   <Text size="sm" c="dimmed">
-                    Chưa có ai đang chờ. Hãy tạo một thách đấu hoặc ghép trận
-                    nhanh.
+                    No one is waiting yet. Create a challenge or join the match
+                    queue.
                   </Text>
                 ) : (
                   challenges.map((challenge) => (
@@ -365,8 +369,8 @@ export function Lobby() {
                         </Text>
                         <Text size="xs" c="dimmed">
                           {challenge.timeControl} ·{" "}
-                          {challenge.rated ? "Xếp hạng" : "Giao hữu"} · họ cầm{" "}
-                          {challenge.creatorSide === "w" ? "Trắng" : "Đen"}
+                          {challenge.rated ? "Rated" : "Casual"} · plays{" "}
+                          {challenge.creatorSide === "w" ? "White" : "Black"}
                         </Text>
                       </Stack>
                       <Button
@@ -374,7 +378,7 @@ export function Lobby() {
                         disabled={busy}
                         onClick={() => void acceptChallenge(challenge.id)}
                       >
-                        Chơi
+                        Play
                       </Button>
                     </Group>
                   ))

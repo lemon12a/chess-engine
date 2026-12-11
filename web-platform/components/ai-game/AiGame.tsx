@@ -156,10 +156,10 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
       // TypeError = không kết nối được (service tắt, sai cổng, bị CORS chặn)
       setAiError(
         error instanceof TypeError
-          ? "Không nhận được phản hồi từ AI service"
+          ? "Can't get response from AI service"
           : error instanceof Error
             ? error.message
-            : "Lỗi không xác định",
+            : "Undefined error",
       );
     } finally {
       if (myRequest === requestIdRef.current) setAiThinking(false);
@@ -281,11 +281,11 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
       <Stack gap="sm" style={{ flex: "1 1 280px", maxWidth: 360, minWidth: 0 }}>
         <Paper withBorder p="md" radius="md" bg="dark.6">
           <Group justify="space-between" mb={6} wrap="nowrap">
-            <Text fw={700}>Ván đấu với AI</Text>
+            <Text fw={700}>Play with AI</Text>
             <Badge variant="light">{levelLabel}</Badge>
           </Group>
           <Text size="sm" c="dimmed">
-            {outcome ? "Ván đã kết thúc." : statusText}
+            {outcome ? "Match is over." : statusText}
           </Text>
         </Paper>
 
@@ -293,18 +293,17 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
           <Alert
             color="yellow"
             variant="light"
-            title="Chưa lưu được lịch sử ván"
+            title="Can't save game to history."
           >
             <Text size="sm" mb="xs">
-              Ván vẫn chơi bình thường. Hãy thử lưu lại để ván này có trong Lịch
-              sử ván đấu.
+              Match is still playable. Try saving it to have it in your history.
             </Text>
             <Button
               size="xs"
               variant="default"
               onClick={() => persist({ resigned })}
             >
-              Thử lưu lại
+              Try saving again
             </Button>
           </Alert>
         ) : null}
@@ -312,15 +311,14 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
         {aiError ? (
           <Alert color="red" variant="light" title="Không kết nối được AI">
             <Text size="sm" mb="xs">
-              {aiError}. Hãy kiểm tra AI service đã chạy chưa (mặc định cổng
-              8000).
+              {aiError}. Something went wrong with the AI service
             </Text>
             <Button
               size="xs"
               variant="default"
               onClick={() => void requestAiMove()}
             >
-              Thử lại
+              Retry
             </Button>
           </Alert>
         ) : null}
@@ -333,10 +331,10 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
             }
             title={
               outcome === "win"
-                ? "Bạn thắng!"
+                ? "You won!"
                 : outcome === "loss"
-                  ? "Bạn thua"
-                  : "Hòa"
+                  ? "You lost!"
+                  : "You drew!"
             }
           >
             <Text size="sm" mb="xs">
@@ -345,9 +343,9 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
             <Group justify="space-between" wrap="nowrap" gap="xs">
               <Text size="xs" c="dimmed">
                 {saveStatus === "saved"
-                  ? "Đã lưu vào lịch sử."
+                  ? "Saved to history."
                   : saveStatus === "saving"
-                    ? "Đang lưu vào lịch sử…"
+                    ? "Saving to history..."
                     : ""}
               </Text>
               {savedGameId && saveStatus === "saved" ? (
@@ -356,7 +354,7 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
                   href={`/history/ai/${savedGameId}`}
                   size="xs"
                 >
-                  Xem lại ván
+                  Replay the match
                 </Button>
               ) : null}
             </Group>
@@ -366,12 +364,12 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
         <MoveList sans={history.map((move) => move.san)} />
 
         <SimpleGrid cols={2} spacing="xs">
-          <Button onClick={resetGame}>Ván mới</Button>
+          <Button onClick={resetGame}>New match</Button>
           <Button variant="default" onClick={() => setFlipped((f) => !f)}>
-            Lật bàn cờ
+            Flip the board
           </Button>
           <Button variant="default" onClick={handleUndo} disabled={!canUndo}>
-            Hoàn tác
+            Undo
           </Button>
           <Button
             variant="light"
@@ -379,12 +377,12 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
             onClick={handleResign}
             disabled={isOver}
           >
-            Xin thua
+            Resign
           </Button>
         </SimpleGrid>
 
         <Anchor component={Link} href="/" size="sm" c="dimmed">
-          ← Đổi thiết lập ván
+          ← Back to home
         </Anchor>
       </Stack>
     </Box>

@@ -99,12 +99,12 @@ export function PlayerBar({
         <Group gap="xs" wrap="nowrap">
           {offline ? (
             <Badge variant="light" color="yellow" size="sm">
-              Mất kết nối
+              Disconnected
             </Badge>
           ) : null}
           {thinking ? (
             <Badge variant="light" size="sm">
-              Đang suy nghĩ…
+              Thinking...
             </Badge>
           ) : null}
           {clock}

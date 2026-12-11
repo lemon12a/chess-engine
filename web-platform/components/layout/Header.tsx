@@ -24,10 +24,10 @@ type NavItem = { label: string; href: string; soon?: boolean };
 
 // Mục có `soon: true` chưa có trang thật. Làm xong trang nào thì xoá `soon` ở mục đó.
 const NAV_ITEMS: NavItem[] = [
-  { label: "Chơi", href: "/" },
-  { label: "Xem trực tiếp", href: "/watch" },
-  { label: "Lịch sử ván đấu", href: "/history" },
-  { label: "Mô hình AI", href: "/model", soon: true },
+  { label: "Play", href: "/" },
+  { label: "Watch live", href: "/watch" },
+  { label: "History", href: "/history" },
+  { label: "AI model", href: "/model", soon: true },
 ];
 
 function renderNavItems(
@@ -40,7 +40,7 @@ function renderNavItems(
   return NAV_ITEMS.map((item) => {
     if (item.soon) {
       return (
-        <Tooltip key={item.href} label="Sắp có" position="bottom">
+        <Tooltip key={item.href} label="Coming soon" position="bottom">
           <Button
             component="span"
             size="sm"
@@ -86,7 +86,7 @@ function Brand() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/pieces/cburnett/wN.svg" alt="" width={32} height={32} />
         <Text fw={800} fz={20} lh={1}>
-          Cờ Vua Online
+          Online Chess
         </Text>
       </Group>
     </UnstyledButton>
@@ -103,7 +103,7 @@ function UserMenu({
   return (
     <Menu position="bottom-end" width={200} shadow="md">
       <Menu.Target>
-        <UnstyledButton aria-label="Menu tài khoản">
+        <UnstyledButton aria-label="Menu">
           <Group gap="xs" wrap="nowrap">
             <Avatar color="brand" radius="xl" size={34}>
               {name.charAt(0).toUpperCase()}
@@ -115,11 +115,11 @@ function UserMenu({
         </UnstyledButton>
       </Menu.Target>
       <Menu.Dropdown>
-        <Menu.Label>Tài khoản</Menu.Label>
-        <Menu.Item disabled>Hồ sơ (sắp có)</Menu.Item>
+        <Menu.Label>Account</Menu.Label>
+        <Menu.Item disabled>Profile (coming soon)</Menu.Item>
         <Menu.Divider />
         <Menu.Item color="red" onClick={onSignOut}>
-          Đăng xuất
+          Sign out
         </Menu.Item>
       </Menu.Dropdown>
     </Menu>
@@ -160,7 +160,7 @@ export function Header() {
                 onClick={toggle}
                 hiddenFrom="sm"
                 size="sm"
-                aria-label="Mở menu"
+                aria-label="Open menu"
               />
               <Brand />
               <Group gap={4} wrap="nowrap" visibleFrom="sm" ml="md">
@@ -184,10 +184,10 @@ export function Header() {
                     size="sm"
                     variant="default"
                   >
-                    Đăng nhập
+                    Sign in
                   </Button>
                   <Button component={Link} href="/sign-up" size="sm">
-                    Đăng ký
+                    Sign up
                   </Button>
                 </>
               )}
@@ -220,7 +220,7 @@ export function Header() {
             <>
               {session ? (
                 <Text size="sm" c="dimmed">
-                  Đang chơi với tư cách {session.user.name}
+                  Playing as {session.user.name}
                 </Text>
               ) : null}
               <Button
@@ -230,7 +230,7 @@ export function Header() {
                 onClick={close}
                 fullWidth
               >
-                Đăng nhập
+                Sign in
               </Button>
               <Button
                 component={Link}
@@ -238,7 +238,7 @@ export function Header() {
                 onClick={close}
                 fullWidth
               >
-                Đăng ký
+                Sign up
               </Button>
             </>
           )}

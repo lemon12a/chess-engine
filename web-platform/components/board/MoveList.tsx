@@ -73,12 +73,12 @@ export function MoveList({ sans, activePly, onSelect }: MoveListProps) {
   return (
     <Paper withBorder radius="md" bg="dark.6">
       <Text size="sm" fw={600} px="md" pt="sm" pb={4}>
-        Nước đi
+        Move list
       </Text>
       <ScrollArea h={240} viewportRef={viewportRef} px="md" pb="sm">
         {pairs.length === 0 ? (
           <Text size="sm" c="dimmed">
-            Chưa có nước đi nào.
+            No moves yet
           </Text>
         ) : (
           <Stack gap={2}>
