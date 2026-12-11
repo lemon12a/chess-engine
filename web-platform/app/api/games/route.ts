@@ -21,11 +21,11 @@ export async function POST(request: Request) {
 
     const timeControl = getTimeControl(str(body.timeControlId));
     if (!timeControl)
-      throw new GameError("bad_request", "Thể thức không hợp lệ.");
+      throw new GameError("bad_request", "Invalid time control.");
 
     const color = body.color ?? "random";
     if (color !== "w" && color !== "b" && color !== "random") {
-      throw new GameError("bad_request", "Màu quân không hợp lệ.");
+      throw new GameError("bad_request", "Invalid side.");
     }
 
     const id = await createChallenge(sessionUser.id, {

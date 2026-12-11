@@ -80,7 +80,7 @@ describe("lịch sử ván đấu", () => {
     expect(ai).toMatchObject({
       kind: "ai",
       outcome: "unfinished",
-      levelLabel: "Khó",
+      levelLabel: "Hard",
       opponent: { name: "ChessNet AI" },
       myColor: "w",
     });
@@ -208,7 +208,7 @@ describe("lịch sử ván đấu", () => {
       kind: "ai",
       status: "ongoing",
       myColor: "b",
-      levelLabel: "Rất khó",
+      levelLabel: "Very hard",
       sans: ["e4", "e5", "Nf3"],
     });
     expect(replay?.white.name).toBe("ChessNet AI");

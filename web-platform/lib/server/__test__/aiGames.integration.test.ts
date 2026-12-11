@@ -91,7 +91,7 @@ describe("lịch sử ván với AI", () => {
     const row = await rowOf(id);
     expect(row.finishedAt).not.toBeNull();
     expect(row.pgn).toContain('[Result "0-1"]');
-    expect(row.pgn).toContain("ChessNet AI (Khó)");
+    expect(row.pgn).toContain("ChessNet AI (Hard)");
   });
 
   it("xin thua: người cầm Trắng xin thua thì Đen thắng", async () => {

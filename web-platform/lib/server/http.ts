@@ -12,7 +12,7 @@ export async function requireUser(request: Request) {
   if (!sessionUser) {
     throw new GameError(
       "unauthorized",
-      "Bạn cần vào chơi với tư cách khách hoặc đăng nhập.",
+      "You need to play as a guest or sign in.",
       401,
     );
   }
@@ -48,7 +48,7 @@ export async function respond<T>(handler: () => Promise<T>): Promise<Response> {
       {
         error: {
           code: "internal",
-          message: "Có lỗi xảy ra, vui lòng thử lại.",
+          message: "An error occurred. Please try again.",
         },
       },
       { status: 500 },

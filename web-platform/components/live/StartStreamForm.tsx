@@ -60,7 +60,7 @@ export function StartStreamForm() {
         router.push(`/live/${existing}`);
         return;
       }
-      setError(caught instanceof Error ? caught.message : "Có lỗi xảy ra.");
+      setError(caught instanceof Error ? caught.message : "An error occurred.");
     } finally {
       setBusy(false);
     }
@@ -73,12 +73,11 @@ export function StartStreamForm() {
       <Paper withBorder p="md" radius="md" bg="dark.6">
         <Stack gap="xs">
           <Text size="sm">
-            Chỉ tài khoản đã đăng ký mới được livestream. Khách vẫn xem và chat
-            được.
+            Only registered accounts can livestream. Guests can still watch and chat.
           </Text>
           <Group gap="xs">
             <Button component={Link} href="/sign-up" size="xs">
-              Đăng ký
+              Sign up
             </Button>
             <Button
               component={Link}
@@ -86,7 +85,7 @@ export function StartStreamForm() {
               size="xs"
               variant="default"
             >
-              Đăng nhập
+              Sign in
             </Button>
           </Group>
         </Stack>
@@ -97,32 +96,32 @@ export function StartStreamForm() {
   return (
     <Paper withBorder p="md" radius="md" bg="dark.6">
       <Stack gap="sm">
-        <Text fw={600}>Bắt đầu livestream</Text>
+        <Text fw={600}>Start livestream</Text>
         <TextInput
-          label="Tên phòng"
-          placeholder="Ví dụ: Đấu thử với khán giả"
+          label="Room name"
+          placeholder="Example: Practice match with viewers"
           value={title}
           maxLength={STREAM_TITLE_MAX}
           onChange={(event) => setTitle(event.currentTarget.value)}
         />
         <Stack gap={4}>
           <Text size="sm" fw={500}>
-            Khán giả xem trễ
+            Viewer delay
           </Text>
           <SegmentedControl
             value={delay}
             onChange={setDelay}
             data={STREAM_DELAYS_MS.map((ms) => ({
               value: String(ms),
-              label: `${ms / 1000} giây`,
+              label: `${ms / 1000} seconds`,
             }))}
           />
         </Stack>
         <Switch
           checked={rated}
           onChange={(event) => setRated(event.currentTarget.checked)}
-          label="Tính vào Elo"
-          description="Mặc định là giao hữu"
+          label="Count toward Elo"
+          description="Casual by default"
         />
         {error ? (
           <Alert color="red" variant="light">
@@ -134,7 +133,7 @@ export function StartStreamForm() {
           disabled={title.trim().length === 0}
           onClick={() => void start()}
         >
-          Bắt đầu livestream
+          Start livestream
         </Button>
       </Stack>
     </Paper>

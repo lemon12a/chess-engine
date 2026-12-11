@@ -43,7 +43,7 @@ export async function createChallenge(
     if (active) {
       throw new GameError(
         "already_in_game",
-        "Bạn đang có một ván chưa kết thúc.",
+        "You already have a game in progress.",
         409,
         {
           gameId: active,
@@ -88,29 +88,29 @@ export async function joinGame(userId: string, gameId: string): Promise<void> {
   assertGameId(gameId);
   const flag = await db.transaction(async (tx) => {
     const game = await lockGame(tx, gameId);
-    if (!game) throw new GameError("not_found", "Không tìm thấy ván cờ.", 404);
+    if (!game) throw new GameError("not_found", "Game not found.", 404);
     if (sideOfUser(game, userId) && game.status === "ongoing")
       return "ok" as const; // đã ở trong ván
     if (game.status !== "waiting") {
       throw new GameError(
         "invalid_state",
-        "Ván này đã bắt đầu hoặc đã bị hủy.",
+        "This game has started or was cancelled.",
         409,
       );
     }
     const creatorId = game.whitePlayerId ?? game.blackPlayerId;
     if (!creatorId)
-      throw new GameError("invalid_state", "Thách đấu không hợp lệ.", 409);
+      throw new GameError("invalid_state", "Invalid challenge.", 409);
     if (creatorId === userId) {
       throw new GameError(
         "bad_request",
-        "Bạn không thể tự chơi với chính mình.",
+        "You cannot play against yourself.",
       );
     }
     if (game.reservedForUserId && game.reservedForUserId !== userId) {
       throw new GameError(
         "forbidden",
-        "Ván này dành riêng cho người được host mời.",
+        "This game is reserved for the player invited by the host.",
         403,
       );
     }
@@ -137,7 +137,7 @@ export async function joinGame(userId: string, gameId: string): Promise<void> {
     if (joinerActive) {
       throw new GameError(
         "already_in_game",
-        "Bạn đang có một ván chưa kết thúc.",
+        "You already have a game in progress.",
         409,
         {
           gameId: joinerActive,
@@ -160,6 +160,6 @@ export async function joinGame(userId: string, gameId: string): Promise<void> {
     return "ok" as const;
   });
   if (flag === "expired") {
-    throw new GameError("expired", "Thách đấu này đã hết hạn.", 410);
+    throw new GameError("expired", "This challenge has expired.", 410);
   }
 }

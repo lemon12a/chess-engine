@@ -32,12 +32,12 @@ export async function mutateOngoing(
   assertGameId(gameId);
   const outcome = await db.transaction(async (tx) => {
     const game = await lockGame(tx, gameId);
-    if (!game) throw new GameError("not_found", "Không tìm thấy ván cờ.", 404);
+    if (!game) throw new GameError("not_found", "Game not found.", 404);
     const side = sideOfUser(game, userId);
     if (!side)
       throw new GameError(
         "forbidden",
-        "Bạn không phải người chơi của ván này.",
+        "You are not a player in this game.",
         403,
       );
     if (game.status !== "ongoing") return "over" as const;
@@ -55,6 +55,6 @@ export async function mutateOngoing(
     return "done" as const;
   });
   if (outcome === "over") {
-    throw new GameError("game_over", "Ván cờ đã kết thúc.", 409);
+    throw new GameError("game_over", "The game has ended.", 409);
   }
 }

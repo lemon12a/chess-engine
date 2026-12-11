@@ -29,7 +29,7 @@ export async function joinQueue(
 ): Promise<void> {
   const timeControl = getTimeControl(timeControlId);
   if (!timeControl)
-    throw new GameError("bad_request", "Thể thức không hợp lệ.");
+    throw new GameError("bad_request", "Invalid time control.");
 
   await db.transaction(async (tx) => {
     await lockUsers(tx, [userId]);
@@ -37,7 +37,7 @@ export async function joinQueue(
     if (active) {
       throw new GameError(
         "already_in_game",
-        "Bạn đang có một ván chưa kết thúc.",
+        "You already have a game in progress.",
         409,
         {
           gameId: active,

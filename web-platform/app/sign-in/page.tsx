@@ -33,7 +33,7 @@ export default function SignInPage() {
 
     setLoading(false);
     if (error) {
-      setError(error.message ?? "Đăng nhập thất bại");
+      setError(error.message ?? "Sign-in failed");
       return;
     }
     router.push("/");
@@ -43,7 +43,7 @@ export default function SignInPage() {
   return (
     <Container size={420} my={40}>
       <Title ta="center" order={2}>
-        Đăng nhập
+        Sign in
       </Title>
       <Paper withBorder shadow="sm" p={30} mt={30} radius="md">
         <form onSubmit={handleSubmit}>
@@ -57,18 +57,18 @@ export default function SignInPage() {
               onChange={(e) => setEmail(e.currentTarget.value)}
             />
             <PasswordInput
-              label="Mật khẩu"
+              label="Password"
               required
               value={password}
               onChange={(e) => setPassword(e.currentTarget.value)}
             />
             <Button type="submit" loading={loading}>
-              Đăng nhập
+              Sign in
             </Button>
             <Text size="sm" ta="center">
-              Chưa có tài khoản?{" "}
+              Don't have an account?{" "}
               <Anchor component={Link} href="/sign-up">
-                Đăng ký
+                Sign up
               </Anchor>
             </Text>
           </Stack>

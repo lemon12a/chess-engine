@@ -25,7 +25,7 @@ const UUID_RE =
 
 function assertUuid(id: string) {
   if (!UUID_RE.test(id)) {
-    throw new GameError("not_found", "Không tìm thấy phòng livestream.", 404);
+    throw new GameError("not_found", "Livestream room not found.", 404);
   }
 }
 
@@ -113,12 +113,12 @@ export async function requestPlay(
     .from(streams)
     .where(eq(streams.id, streamId));
   if (!stream)
-    throw new GameError("not_found", "Không tìm thấy phòng livestream.", 404);
+    throw new GameError("not_found", "Livestream room not found.", 404);
   if (stream.status !== "live") {
-    throw new GameError("invalid_state", "Phòng đã kết thúc.", 409);
+    throw new GameError("invalid_state", "The room has ended.", 409);
   }
   if (stream.hostId === userId) {
-    throw new GameError("bad_request", "Bạn là host của phòng này.");
+    throw new GameError("bad_request", "You are the host of this room.");
   }
 
   const now = await dbNowMs(db);
@@ -181,12 +181,12 @@ export async function answerPlayRequest(
     .from(streams)
     .where(eq(streams.id, streamId));
   if (!stream)
-    throw new GameError("not_found", "Không tìm thấy phòng livestream.", 404);
+    throw new GameError("not_found", "Livestream room not found.", 404);
   if (stream.hostId !== hostId) {
-    throw new GameError("forbidden", "Chỉ host mới trả lời được yêu cầu.", 403);
+    throw new GameError("forbidden", "Only the host can answer play requests.", 403);
   }
   if (stream.status !== "live") {
-    throw new GameError("invalid_state", "Phòng đã kết thúc.", 409);
+    throw new GameError("invalid_state", "The room has ended.", 409);
   }
 
   const now = await dbNowMs(db);
@@ -200,14 +200,14 @@ export async function answerPlayRequest(
       ),
     );
   if (!request || request.status !== "pending") {
-    throw new GameError("invalid_state", "Yêu cầu không còn hiệu lực.", 409);
+    throw new GameError("invalid_state", "The request is no longer valid.", 409);
   }
   if (request.createdAtMs <= freshSince(now)) {
     await db
       .update(streamPlayRequests)
       .set({ status: "cancelled" })
       .where(eq(streamPlayRequests.id, request.id));
-    throw new GameError("expired", "Yêu cầu đã hết hạn.", 410);
+    throw new GameError("expired", "The request has expired.", 410);
   }
 
   if (input.action === "decline") {
@@ -225,7 +225,7 @@ export async function answerPlayRequest(
 
   const timeControl = getTimeControl(input.timeControlId);
   if (!timeControl)
-    throw new GameError("bad_request", "Thể thức không hợp lệ.");
+    throw new GameError("bad_request", "Invalid time control.");
 
   if (stream.currentGameId) {
     const [current] = await db
@@ -236,13 +236,13 @@ export async function answerPlayRequest(
       current &&
       (current.status === "waiting" || current.status === "ongoing")
     ) {
-      throw new GameError("invalid_state", "Ván hiện tại chưa kết thúc.", 409);
+      throw new GameError("invalid_state", "The current game is not finished.", 409);
     }
   }
   if (await findOngoingGameId(db, request.userId)) {
     throw new GameError(
       "invalid_state",
-      "Người này đang chơi một ván khác.",
+      "This player is currently in another game.",
       409,
     );
   }
@@ -259,7 +259,7 @@ export async function answerPlayRequest(
     )
     .returning({ id: streamPlayRequests.id });
   if (claimed.length === 0) {
-    throw new GameError("invalid_state", "Yêu cầu không còn hiệu lực.", 409);
+    throw new GameError("invalid_state", "The request is no longer valid.", 409);
   }
 
   let gameId: string;

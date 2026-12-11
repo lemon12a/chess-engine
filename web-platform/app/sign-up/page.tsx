@@ -34,7 +34,7 @@ export default function SignUpPage() {
 
     setLoading(false);
     if (error) {
-      setError(error.message ?? "Đăng ký thất bại");
+      setError(error.message ?? "Sign-up failed");
       return;
     }
     router.push("/");
@@ -44,14 +44,14 @@ export default function SignUpPage() {
   return (
     <Container size={420} my={40}>
       <Title ta="center" order={2}>
-        Tạo tài khoản
+        Create account
       </Title>
       <Paper withBorder shadow="sm" p={30} mt={30} radius="md">
         <form onSubmit={handleSubmit}>
           <Stack>
             {error && <Alert color="red">{error}</Alert>}
             <TextInput
-              label="Tên hiển thị"
+              label="Display name"
               required
               value={name}
               onChange={(e) => setName(e.currentTarget.value)}
@@ -64,19 +64,19 @@ export default function SignUpPage() {
               onChange={(e) => setEmail(e.currentTarget.value)}
             />
             <PasswordInput
-              label="Mật khẩu"
-              description="Tối thiểu 8 ký tự"
+              label="Password"
+              description="At least 8 characters"
               required
               value={password}
               onChange={(e) => setPassword(e.currentTarget.value)}
             />
             <Button type="submit" loading={loading}>
-              Đăng ký
+              Sign up
             </Button>
             <Text size="sm" ta="center">
-              Đã có tài khoản?{" "}
+              Already have an account?{" "}
               <Anchor component={Link} href="/sign-in">
-                Đăng nhập
+                Sign in
               </Anchor>
             </Text>
           </Stack>

@@ -20,7 +20,7 @@ export const UUID_RE =
 
 export function assertGameId(id: string) {
   if (!UUID_RE.test(id))
-    throw new GameError("not_found", "Không tìm thấy ván cờ.", 404);
+    throw new GameError("not_found", "Game not found.", 404);
 }
 
 export function sideOfUser(game: GameRow, userId: string | null): Side | null {

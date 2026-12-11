@@ -6,10 +6,10 @@ export default function HistoryPage() {
     <Container size="sm" py={40}>
       <Stack gap="lg">
         <Stack gap={4}>
-          <Title order={1}>Lịch sử ván đấu</Title>
+          <Title order={1}>Game history</Title>
           <Text c="dimmed" size="sm">
-            Mọi ván bạn đã chơi, với AI hay với người. Bấm vào một ván để xem lại từng
-            nước đi.
+            Every game you have played, against AI or other players. Click a game to replay
+            each move.
           </Text>
         </Stack>
         <HistoryList />

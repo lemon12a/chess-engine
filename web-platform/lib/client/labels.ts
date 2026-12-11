@@ -32,20 +32,20 @@ export function describeResult(view: GameView): ResultDescription | null {
   const me = view.viewer.side;
   const nameOf = (side: Side) =>
     me === side
-      ? "Bạn"
-      : ((side === "w" ? view.white : view.black)?.name ?? "Đối thủ");
+      ? "You"
+      : ((side === "w" ? view.white : view.black)?.name ?? "Opponent");
   const startedWithBoth = Boolean(view.white && view.black);
 
   if (view.status === "aborted") {
     const text =
       view.reason === "aborted_no_move"
-        ? "Ván bị hủy vì có người chưa đi nước đầu tiên."
+        ? "The game was cancelled because a player did not make the first move."
         : view.reason === "aborted_both_gone"
-          ? "Ván bị hủy vì cả hai cùng mất kết nối."
+          ? "The game was cancelled because both players disconnected."
           : startedWithBoth
-            ? "Ván bị hủy vì kết thúc quá sớm, không tính Elo."
-            : "Thách đấu đã được hủy.";
-    return { title: "Ván đã hủy", color: "gray", text, elo: null };
+            ? "The game ended too early and was cancelled without Elo changes."
+            : "The challenge was cancelled.";
+    return { title: "Game cancelled", color: "gray", text, elo: null };
   }
 
   const winner: Side | null =
@@ -55,36 +55,36 @@ export function describeResult(view: GameView): ResultDescription | null {
   let title: string;
   let color: ResultDescription["color"];
   if (!winner) {
-    title = "Hòa";
+    title = "Draw";
     color = "gray";
   } else if (me) {
-    title = winner === me ? "Bạn thắng!" : "Bạn thua";
+    title = winner === me ? "You won!" : "You lost";
     color = winner === me ? "green" : "red";
   } else {
-    title = `${nameOf(winner)} thắng`;
+    title = `${nameOf(winner)} wins`;
     color = "gray";
   }
 
   const lost = loser ? nameOf(loser) : "";
   const text =
     view.reason === "checkmate"
-      ? "Chiếu bí."
+      ? "Checkmate."
       : view.reason === "resign"
-        ? `${lost} đã xin thua.`
+        ? `${lost} resigned.`
         : view.reason === "timeout"
-          ? `${lost} đã hết giờ.`
+          ? `${lost} ran out of time.`
           : view.reason === "abandon"
-            ? `${lost} mất kết nối quá lâu.`
+            ? `${lost} disconnected for too long.`
             : view.reason === "agreement"
-              ? "Hai bên đồng ý hòa."
+              ? "Both players agreed to a draw."
               : view.reason === "stalemate"
-                ? "Hòa do hết nước đi hợp lệ (pat)."
+                ? "Draw by stalemate."
                 : view.reason === "repetition"
-                  ? "Hòa do lặp lại thế cờ 3 lần."
+                  ? "Draw by threefold repetition."
                   : view.reason === "fifty_move"
-                    ? "Hòa theo luật 50 nước."
+                    ? "Draw by the fifty-move rule."
                     : view.reason === "insufficient"
-                      ? "Hòa do không đủ quân để chiếu bí."
+                      ? "Draw by insufficient material."
                       : "";
   return { title, color, text, elo: eloLine(view) };
 }

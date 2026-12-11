@@ -37,7 +37,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError")
       throw error;
-    throw new ApiError("network", "Mất kết nối mạng.", 0);
+    throw new ApiError("network", "Network connection lost.", 0);
   }
   const body = (await response.json().catch(() => null)) as
     | (T & { error?: { code?: string; message?: string } })
@@ -46,7 +46,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const failure = body?.error;
     throw new ApiError(
       failure?.code ?? "unknown",
-      failure?.message ?? "Có lỗi xảy ra, vui lòng thử lại.",
+      failure?.message ?? "An error occurred. Please try again.",
       response.status,
       failure as Record<string, unknown> | undefined,
     );

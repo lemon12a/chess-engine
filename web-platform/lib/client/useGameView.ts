@@ -75,7 +75,7 @@ export function useGameView(gameId: string) {
         }
         setState((previous) => ({
           ...previous,
-          error: error instanceof Error ? error.message : "Có lỗi xảy ra.",
+          error: error instanceof Error ? error.message : "An error occurred.",
         }));
       } finally {
         inFlight = false;

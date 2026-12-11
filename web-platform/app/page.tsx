@@ -6,7 +6,7 @@ export default function HomePage() {
     <Container size="xs" py={40}>
       <Stack gap="lg">
         <Title order={1} ta="center">
-          Chơi cờ vua
+          Play chess
         </Title>
         <Lobby />
       </Stack>

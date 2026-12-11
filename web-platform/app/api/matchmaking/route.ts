@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   return respond(async () => {
     const sessionUser = await requireUser(request);
     const timeControlId = str((await readJson(request)).timeControlId);
-    if (!timeControlId) throw new GameError("bad_request", "Thiếu thể thức.");
+    if (!timeControlId) throw new GameError("bad_request", "Time control is required.");
     await joinQueue(sessionUser.id, timeControlId);
     return queueStatus(sessionUser.id);
   });

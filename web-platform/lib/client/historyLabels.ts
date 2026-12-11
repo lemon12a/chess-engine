@@ -1,12 +1,12 @@
-import type { ResultReason } from "./rules";
+import type { ResultReason } from "../chess/rules";
 import type { HistoryOutcome } from "../types/historyTypes";
 
 export const OUTCOME_LABEL: Record<HistoryOutcome, string> = {
-  win: "Thắng",
-  loss: "Thua",
-  draw: "Hòa",
-  aborted: "Đã hủy",
-  unfinished: "Chưa xong",
+  win: "Win",
+  loss: "Loss",
+  draw: "Draw",
+  aborted: "Aborted",
+  unfinished: "Not finished",
 };
 
 export const OUTCOME_COLOR: Record<HistoryOutcome, string> = {
@@ -18,18 +18,18 @@ export const OUTCOME_COLOR: Record<HistoryOutcome, string> = {
 };
 
 export const REASON_LABEL: Record<ResultReason, string> = {
-  checkmate: "Chiếu bí",
-  resign: "Xin thua",
-  timeout: "Hết giờ",
-  abandon: "Mất kết nối",
-  agreement: "Hai bên đồng ý hòa",
-  stalemate: "Hòa do hết nước đi (pat)",
-  repetition: "Hòa do lặp thế cờ",
-  insufficient: "Hòa do không đủ quân",
-  fifty_move: "Hòa theo luật 50 nước",
-  aborted: "Ván bị hủy",
-  aborted_no_move: "Hủy vì có người chưa đi nước đầu",
-  aborted_both_gone: "Hủy vì cả hai mất kết nối",
+  checkmate: "Checkmate",
+  resign: "Resign",
+  timeout: "Timeout",
+  abandon: "Abandon",
+  agreement: "Draw by agreement",
+  stalemate: "Stalemate",
+  repetition: "Draw by repetition",
+  insufficient: "Draw by insufficient material",
+  fifty_move: "Draw by 50-move rule",
+  aborted: "Aborted",
+  aborted_no_move: "Aborted (no move)",
+  aborted_both_gone: "Aborted (both gone)",
 };
 
 /** Số nước (một nước = một lượt của cả hai bên) từ số nửa nước. */

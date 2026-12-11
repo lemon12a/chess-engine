@@ -27,10 +27,10 @@ import {
 
 function HistoryRow({ item }: { item: HistoryItem }) {
   const details = [
-    item.kind === "ai" ? `AI · ${item.levelLabel}` : "Người chơi",
+    item.kind === "ai" ? `AI · ${item.levelLabel}` : "Player",
     item.timeControl,
-    item.rated === null ? null : item.rated ? "Xếp hạng" : "Giao hữu",
-    `${moveCount(item.plyCount)} nước`,
+    item.rated === null ? null : item.rated ? "Rated" : "Casual",
+    `${moveCount(item.plyCount)} moves`,
   ].filter(Boolean);
   const reason =
     item.reason && item.outcome !== "unfinished"
@@ -63,7 +63,7 @@ function HistoryRow({ item }: { item: HistoryItem }) {
           </Badge>
           <Stack gap={2} style={{ minWidth: 0 }}>
             <Text fw={600} size="sm" truncate>
-              {item.myColor === "w" ? "Trắng" : "Đen"} · vs {item.opponent.name}
+              {item.myColor === "w" ? "White" : "Black"} · vs {item.opponent.name}
             </Text>
             <Text size="xs" c="dimmed" truncate>
               {details.join(" · ")}
@@ -116,7 +116,7 @@ export function HistoryList() {
         setIsGuest(page.isGuest);
       } catch (caught) {
         if (controller.signal.aborted) return;
-        setError(caught instanceof Error ? caught.message : "Có lỗi xảy ra.");
+        setError(caught instanceof Error ? caught.message : "An error occurred.");
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -139,14 +139,14 @@ export function HistoryList() {
         <Alert
           color="yellow"
           variant="light"
-          title="Bạn đang chơi với tư cách khách"
+          title="You are playing as a guest"
         >
           <Text size="sm">
-            Lịch sử này gắn với tài khoản khách trên trình duyệt này.{" "}
+            This history is linked to a guest account in this browser.{" "}
             <Anchor component={Link} href="/sign-up" size="sm">
-              Đăng ký
+              Sign up
             </Anchor>{" "}
-            để giữ lại các ván đã chơi và xem được trên mọi thiết bị.
+            to keep your games and access them on every device.
           </Text>
         </Alert>
       ) : null}
@@ -156,14 +156,14 @@ export function HistoryList() {
         value={filter}
         onChange={(value) => setFilter(value as HistoryFilter)}
         data={[
-          { value: "all", label: "Tất cả" },
-          { value: "ai", label: "Với AI" },
-          { value: "pvp", label: "Với người" },
+          { value: "all", label: "All" },
+          { value: "ai", label: "Against AI" },
+          { value: "pvp", label: "Against people" },
         ]}
       />
 
       {error ? (
-        <Alert color="red" variant="light" title="Không tải được lịch sử">
+        <Alert color="red" variant="light" title="Could not load history">
           <Text size="sm" mb="xs">
             {error}
           </Text>
@@ -172,7 +172,7 @@ export function HistoryList() {
             variant="default"
             onClick={() => void load(filter, 0)}
           >
-            Thử lại
+            Try again
           </Button>
         </Alert>
       ) : null}
@@ -180,11 +180,11 @@ export function HistoryList() {
       {items.length === 0 && !loading && !error ? (
         <Paper withBorder radius="md" p="lg" bg="dark.6">
           <Text size="sm" c="dimmed" ta="center" mb="sm">
-            Chưa có ván nào trong mục này. Chơi một ván để nó xuất hiện ở đây.
+            No games in this category. Play a game to see it here.
           </Text>
           <Group justify="center">
             <Button component={Link} href="/" size="xs">
-              Chơi ngay
+              Play now
             </Button>
           </Group>
         </Paper>
@@ -205,7 +205,7 @@ export function HistoryList() {
           variant="default"
           onClick={() => void load(filter, items.length)}
         >
-          Tải thêm
+          Load more
         </Button>
       ) : null}
     </Stack>

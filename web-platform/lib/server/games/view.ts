@@ -48,7 +48,7 @@ export async function syncGame(
   viewerId: string | null,
 ): Promise<void> {
   const [row] = await db.select().from(games).where(eq(games.id, gameId));
-  if (!row) throw new GameError("not_found", "Không tìm thấy ván cờ.", 404);
+  if (!row) throw new GameError("not_found", "Game not found.", 404);
   if (row.status !== "ongoing" && row.status !== "waiting") return;
 
   const now = await dbNowMs(db);
@@ -236,7 +236,7 @@ export function buildView(
   ): PlayerInfo | null => {
     if (!id) return null;
     const record = players[id] ?? {
-      name: "Khách đã rời",
+      name: "Guest left",
       isGuest: true,
       rating: DEFAULT_RATING,
     };
@@ -296,7 +296,7 @@ export async function getGameView(
   await syncGame(gameId, viewerId);
 
   const [game] = await db.select().from(games).where(eq(games.id, gameId));
-  if (!game) throw new GameError("not_found", "Không tìm thấy ván cờ.", 404);
+  if (!game) throw new GameError("not_found", "Game not found.", 404);
   const moveRows = await db
     .select({
       san: moves.san,

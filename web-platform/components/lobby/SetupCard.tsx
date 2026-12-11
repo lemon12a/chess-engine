@@ -59,7 +59,7 @@ export function SetupCard() {
       <Stack gap="lg">
         <Stack gap={6}>
           <Text size="sm" fw={600}>
-            Bạn cầm quân
+            You play
           </Text>
           <SegmentedControl
             fullWidth
@@ -68,20 +68,20 @@ export function SetupCard() {
             data={[
               {
                 value: "w",
-                label: <ColorLabel src={pieceSrc("w", "k")} text="Trắng" />,
+                label: <ColorLabel src={pieceSrc("w", "k")} text="White" />,
               },
               {
                 value: "b",
-                label: <ColorLabel src={pieceSrc("b", "k")} text="Đen" />,
+                label: <ColorLabel src={pieceSrc("b", "k")} text="Black" />,
               },
-              { value: "random", label: <ColorLabel text="Ngẫu nhiên" /> },
+              { value: "random", label: <ColorLabel text="Random" /> },
             ]}
           />
         </Stack>
 
         <Stack gap={6}>
           <Text size="sm" fw={600}>
-            Độ khó
+            Difficulty
           </Text>
           <SegmentedControl
             fullWidth
@@ -91,13 +91,13 @@ export function SetupCard() {
           />
           {level.elo ? (
             <Text size="xs" c="dimmed">
-              Sức mạnh ước tính: ~{level.elo} Elo
+              Estimated strength: ~{level.elo} Elo
             </Text>
           ) : null}
         </Stack>
 
         <Button size="md" onClick={handleStart}>
-          Bắt đầu ván cờ
+          Start game
         </Button>
       </Stack>
     </Paper>

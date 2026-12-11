@@ -8,8 +8,8 @@ import { Header } from "@/components/layout/Header";
 import { theme } from "@/lib/theme";
 
 export const metadata = {
-  title: "Cờ Vua Online",
-  description: "Nền tảng chơi cờ vua trực tuyến, tích hợp AI tự huấn luyện",
+  title: "Online Chess",
+  description: "An online chess platform with integrated self-training AI",
 };
 
 export default function RootLayout({
@@ -18,7 +18,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="vi" {...mantineHtmlProps}>
+    <html lang="en" {...mantineHtmlProps}>
       <head>
         <ColorSchemeScript defaultColorScheme="dark" />
       </head>

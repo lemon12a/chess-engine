@@ -31,7 +31,7 @@ export async function POST(
       !Number.isInteger(expectedPly) ||
       expectedPly < 0
     ) {
-      throw new GameError("bad_request", "Nước đi không hợp lệ.");
+      throw new GameError("bad_request", "Illegal move.");
     }
 
     await makeMove(id, sessionUser.id, { from, to, promotion, expectedPly });

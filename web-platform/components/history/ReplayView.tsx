@@ -24,13 +24,13 @@ import type { ReplayData } from "@/lib/types/historyTypes";
 import { replay } from "@/lib/chess/rules";
 
 function resultTitle(data: ReplayData): string {
-  if (data.status === "ongoing") return "Ván chưa kết thúc";
+  if (data.status === "ongoing") return "Game unfinished";
   if (data.status === "aborted" || data.result === "aborted")
-    return "Ván đã hủy";
-  if (data.result === "draw") return "Hòa";
+    return "Game cancelled";
+  if (data.result === "draw") return "Draw";
   const winner = data.result === "white" ? "w" : "b";
-  if (data.myColor) return winner === data.myColor ? "Bạn thắng" : "Bạn thua";
-  return winner === "w" ? "Trắng thắng" : "Đen thắng";
+  if (data.myColor) return winner === data.myColor ? "You won" : "You lost";
+  return winner === "w" ? "White wins" : "Black wins";
 }
 
 function safeReplay(sans: string[]): Chess {
@@ -96,7 +96,7 @@ export function ReplayView({ data }: { data: ReplayData }) {
       data.kind === "ai" && !isMe
         ? `AI · ${data.levelLabel}`
         : isMe
-          ? "Bạn"
+          ? "You"
           : "";
     return (
       <PlayerBar
@@ -168,8 +168,7 @@ export function ReplayView({ data }: { data: ReplayData }) {
             </Text>
           ) : data.status === "ongoing" ? (
             <Text size="sm" c="dimmed">
-              Ván này chưa chơi xong (đã thoát giữa chừng). Bạn vẫn xem lại được
-              các nước đã đi.
+              This game was not completed. You can still review the moves that were played.
             </Text>
           ) : null}
           <Group gap={6} mt="sm">
@@ -181,7 +180,7 @@ export function ReplayView({ data }: { data: ReplayData }) {
                   <Badge variant="light">{data.timeControl}</Badge>
                 ) : null}
                 <Badge variant="light" color={data.rated ? "green" : "gray"}>
-                  {data.rated ? "Xếp hạng" : "Giao hữu"}
+                  {data.rated ? "Rated" : "Casual"}
                 </Badge>
               </>
             )}
@@ -202,7 +201,7 @@ export function ReplayView({ data }: { data: ReplayData }) {
         <Group grow gap="xs">
           <Button
             variant="default"
-            aria-label="Về đầu ván"
+            aria-label="Go to the start"
             disabled={ply === 0}
             onClick={() => setPly(0)}
           >
@@ -210,7 +209,7 @@ export function ReplayView({ data }: { data: ReplayData }) {
           </Button>
           <Button
             variant="default"
-            aria-label="Lùi một nước"
+            aria-label="Go back one move"
             disabled={ply === 0}
             onClick={() => setPly(ply - 1)}
           >
@@ -218,7 +217,7 @@ export function ReplayView({ data }: { data: ReplayData }) {
           </Button>
           <Button
             variant="default"
-            aria-label="Tiến một nước"
+            aria-label="Go forward one move"
             disabled={ply === total}
             onClick={() => setPly(ply + 1)}
           >
@@ -226,7 +225,7 @@ export function ReplayView({ data }: { data: ReplayData }) {
           </Button>
           <Button
             variant="default"
-            aria-label="Đến cuối ván"
+            aria-label="Go to the end"
             disabled={ply === total}
             onClick={() => setPly(total)}
           >
@@ -239,22 +238,22 @@ export function ReplayView({ data }: { data: ReplayData }) {
             variant="default"
             onClick={() => setFlipped((value) => !value)}
           >
-            Lật bàn cờ
+            Flip board
           </Button>
           <Button
             variant="default"
             disabled={!data.pgn}
             onClick={() => clipboard.copy(data.pgn)}
           >
-            {clipboard.copied ? "Đã sao chép" : "Sao chép PGN"}
+            {clipboard.copied ? "Copied" : "Copy PGN"}
           </Button>
           <Button variant="default" disabled={!data.pgn} onClick={downloadPgn}>
-            Tải PGN
+            Download PGN
           </Button>
         </Group>
 
         <Anchor component={Link} href="/history" size="sm" c="dimmed">
-          ← Lịch sử ván đấu
+          ← Game history
         </Anchor>
       </Stack>
     </Box>

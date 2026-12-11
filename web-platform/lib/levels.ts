@@ -8,10 +8,10 @@ export interface Level {
 }
 
 export const LEVELS: readonly Level[] = [
-  { id: "1", label: "Dễ", simulations: 10 },
-  { id: "2", label: "Vừa", simulations: 40 },
-  { id: "3", label: "Khó", simulations: 100 },
-  { id: "4", label: "Rất khó", simulations: 200 },
+  { id: "1", label: "Easy", simulations: 10 },
+  { id: "2", label: "Medium", simulations: 40 },
+  { id: "3", label: "Hard", simulations: 100 },
+  { id: "4", label: "Very hard", simulations: 200 },
 ];
 
 export const DEFAULT_LEVEL_ID = "2";

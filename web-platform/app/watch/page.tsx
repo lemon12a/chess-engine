@@ -9,21 +9,20 @@ export default function WatchPage() {
       <Stack gap="xl">
         <Stack gap="lg">
           <Stack gap={4}>
-            <Title order={1}>Xem trực tiếp</Title>
+            <Title order={1}>Watch live</Title>
             <Text c="dimmed" size="sm">
-              Hình ảnh trễ vài giây so với người chơi để không ai nhờ khán giả
-              mách nước.
+              The board is delayed by a few seconds so viewers cannot coach the players.
             </Text>
           </Stack>
-          <Title order={3}>Phòng livestream</Title>
+          <Title order={3}>Livestream rooms</Title>
           <StartStreamForm />
           <StreamList />
         </Stack>
 
         <Stack gap="lg">
-          <Title order={3}>Ván đang diễn ra</Title>
+          <Title order={3}>Games in progress</Title>
           <Text c="dimmed" size="sm">
-            Các ván công khai, xếp theo Elo trung bình.
+            Public games, sorted by average Elo.
           </Text>
           <WatchList />
         </Stack>

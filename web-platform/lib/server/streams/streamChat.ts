@@ -27,7 +27,7 @@ async function findStream(streamId: string) {
     .from(streams)
     .where(eq(streams.id, streamId));
   if (!stream)
-    throw new GameError("not_found", "Không tìm thấy phòng livestream.", 404);
+    throw new GameError("not_found", "Livestream room not found.", 404);
   return stream;
 }
 
@@ -76,7 +76,7 @@ export async function sendMessage(
   if (stream.status !== "live") {
     throw new GameError(
       "invalid_state",
-      "Phòng đã kết thúc, không thể chat nữa.",
+      "The room has ended. Chat is no longer available.",
       409,
     );
   }
@@ -96,7 +96,7 @@ export async function sendMessage(
   if (last && now - last.createdAtMs < STREAM_CHAT_COOLDOWN_MS) {
     throw new GameError(
       "rate_limited",
-      "Bạn gửi quá nhanh, chờ một chút.",
+      "You are sending messages too quickly. Please wait.",
       429,
     );
   }
@@ -106,7 +106,7 @@ export async function sendMessage(
     .from(user)
     .where(eq(user.id, userId));
   if (!author)
-    throw new GameError("unauthorized", "Không tìm thấy tài khoản.", 401);
+    throw new GameError("unauthorized", "Account not found.", 401);
 
   const [row] = await db
     .insert(streamMessages)

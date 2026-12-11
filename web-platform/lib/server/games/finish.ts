@@ -126,7 +126,7 @@ export async function finishGame(
             ? "1/2-1/2"
             : "*";
     patch.pgn = buildPgn(sans, {
-      Event: "Cờ Vua Online",
+      Event: "Online Chess",
       Date: new Date(now).toISOString().slice(0, 10).replaceAll("-", "."),
       White: nameOf(whiteId),
       Black: nameOf(blackId),

@@ -94,7 +94,7 @@ export function StreamChat({
       stickRef.current = true;
     } catch (caught) {
       setError(
-        caught instanceof Error ? caught.message : "Không gửi được tin nhắn.",
+        caught instanceof Error ? caught.message : "Could not send the message.",
       );
     } finally {
       setBusy(false);
@@ -120,7 +120,7 @@ export function StreamChat({
       >
         {messages.length === 0 ? (
           <Text size="sm" c="dimmed">
-            Chưa có tin nhắn nào.
+            No messages yet.
           </Text>
         ) : (
           <Stack gap={4} pb="xs">
@@ -150,7 +150,7 @@ export function StreamChat({
           <Group gap="xs" wrap="nowrap" align="flex-start">
             <TextInput
               style={{ flex: 1 }}
-              placeholder={live ? "Nhập tin nhắn…" : "Phòng đã kết thúc"}
+              placeholder={live ? "Enter a message…" : "Room has ended"}
               value={text}
               maxLength={STREAM_CHAT_MAX}
               disabled={!live}
@@ -161,7 +161,7 @@ export function StreamChat({
               loading={busy}
               disabled={!live || text.trim().length === 0}
             >
-              Gửi
+              Send
             </Button>
           </Group>
           {error ? (

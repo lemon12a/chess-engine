@@ -80,7 +80,7 @@ function renderNavItems(
 
 function Brand() {
   return (
-    <UnstyledButton component={Link} href="/" aria-label="Trang chủ">
+    <UnstyledButton component={Link} href="/" aria-label="Home">
       <Group gap={8} wrap="nowrap">
         {/* Logo dùng quân Mã bộ cburnett. Đổi đường dẫn nếu bạn dùng bộ quân khác */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -210,10 +210,10 @@ export function Header() {
           {isPending ? null : member ? (
             <>
               <Text size="sm" c="dimmed">
-                Đang đăng nhập: {member.name}
+                Signed in as: {member.name}
               </Text>
               <Button variant="default" onClick={handleSignOut} fullWidth>
-                Đăng xuất
+                Sign out
               </Button>
             </>
           ) : (

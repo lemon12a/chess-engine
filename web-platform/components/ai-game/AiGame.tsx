@@ -71,7 +71,7 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
   const [savedGameId, setSavedGameId] = useState<string | null>(null);
 
   const { data: session } = authClient.useSession();
-  const humanName = session?.user.name ?? "Khách";
+  const humanName = session?.user.name ?? "Guest";
 
   // ---- Dữ liệu suy ra từ thế cờ hiện tại ----
   const turn = game.turn();
@@ -241,7 +241,7 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
     return (
       <PlayerBar
         name={isHuman ? humanName : "ChessNet AI"}
-        tag={isHuman ? "Bạn" : `AI · ${levelLabel}`}
+        tag={isHuman ? "You" : `AI · ${levelLabel}`}
         color={color}
         captured={material.capturedBy[color]}
         advantage={material.advantage[color]}
@@ -309,7 +309,7 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
         ) : null}
 
         {aiError ? (
-          <Alert color="red" variant="light" title="Không kết nối được AI">
+          <Alert color="red" variant="light" title="Could not connect to AI">
             <Text size="sm" mb="xs">
               {aiError}. Something went wrong with the AI service
             </Text>

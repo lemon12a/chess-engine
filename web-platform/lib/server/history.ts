@@ -17,7 +17,7 @@ import {
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const AI_OPPONENT = { name: "ChessNet AI", isGuest: false };
-const LEFT_GUEST = { name: "Khách đã rời", isGuest: true };
+const LEFT_GUEST = { name: "Guest left", isGuest: true };
 
 type Person = { name: string; isGuest: boolean };
 

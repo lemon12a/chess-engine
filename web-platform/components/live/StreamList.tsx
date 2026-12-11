@@ -31,7 +31,7 @@ export function StreamList() {
   if (streams === null) {
     return (
       <Text size="sm" c="dimmed">
-        Đang tải…
+        Loading…
       </Text>
     );
   }
@@ -39,7 +39,7 @@ export function StreamList() {
     return (
       <Paper withBorder p="lg" radius="md" bg="dark.6">
         <Text size="sm" c="dimmed">
-          Chưa có phòng livestream nào. Hãy là người đầu tiên bắt đầu.
+          No livestream rooms yet. Be the first to start one.
         </Text>
       </Paper>
     );
@@ -65,13 +65,13 @@ export function StreamList() {
                   size="sm"
                   color={stream.rated ? "brand" : "gray"}
                 >
-                  {stream.rated ? "Xếp hạng" : "Giao hữu"}
+                  {stream.rated ? "Rated" : "Casual"}
                 </Badge>
                 <Badge variant="light" size="sm">
-                  Trễ {Math.round(stream.delayMs / 1000)} giây
+                  Delay {Math.round(stream.delayMs / 1000)} seconds
                 </Badge>
                 <Badge variant="light" size="sm" color="blue">
-                  {stream.viewerCount} đang xem
+                  {stream.viewerCount} watching
                 </Badge>
               </Group>
             </Stack>
@@ -81,7 +81,7 @@ export function StreamList() {
               size="xs"
               variant="light"
             >
-              Vào xem
+              Watch
             </Button>
           </Group>
         </Paper>

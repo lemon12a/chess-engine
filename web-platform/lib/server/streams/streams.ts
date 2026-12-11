@@ -26,7 +26,7 @@ const UUID_RE =
 
 export function assertStreamId(id: string) {
   if (!UUID_RE.test(id)) {
-    throw new GameError("not_found", "Không tìm thấy phòng livestream.", 404);
+    throw new GameError("not_found", "Livestream room not found.", 404);
   }
 }
 
@@ -132,11 +132,11 @@ export async function createStream(
     .from(user)
     .where(eq(user.id, hostId));
   if (!host)
-    throw new GameError("unauthorized", "Không tìm thấy tài khoản.", 401);
+    throw new GameError("unauthorized", "Account not found.", 401);
   if (host.isAnonymous) {
     throw new GameError(
       "forbidden",
-      "Chỉ tài khoản đã đăng ký mới được livestream. Hãy đăng ký rồi thử lại.",
+      "Only registered accounts can livestream. Please sign up and try again.",
       403,
     );
   }
@@ -177,7 +177,7 @@ export async function createStream(
       .where(and(eq(streams.hostId, hostId), eq(streams.status, "live")));
     throw new GameError(
       "invalid_state",
-      "Bạn đang có một phòng livestream đang phát.",
+      "You already have a livestream room in progress.",
       409,
       { streamId: existing?.id },
     );
@@ -198,9 +198,9 @@ export async function endStream(
     .from(streams)
     .where(eq(streams.id, streamId));
   if (!stream)
-    throw new GameError("not_found", "Không tìm thấy phòng livestream.", 404);
+    throw new GameError("not_found", "Livestream room not found.", 404);
   if (stream.hostId !== userId) {
-    throw new GameError("forbidden", "Chỉ host mới đóng được phòng.", 403);
+    throw new GameError("forbidden", "Only the host can close the room.", 403);
   }
   if (stream.status === "ended") return;
 
@@ -255,7 +255,7 @@ export async function getStreamView(
     .from(streams)
     .where(eq(streams.id, streamId));
   if (!found)
-    throw new GameError("not_found", "Không tìm thấy phòng livestream.", 404);
+    throw new GameError("not_found", "Livestream room not found.", 404);
   let row = found;
 
   const live = row.status === "live";
@@ -290,7 +290,7 @@ export async function getStreamView(
   const hosts = await loadHosts([row.hostId]);
   const host = hosts.get(row.hostId);
   if (!host)
-    throw new GameError("not_found", "Không tìm thấy phòng livestream.", 404);
+    throw new GameError("not_found", "Livestream room not found.", 404);
 
   const playRequests =
     isHost && live ? await loadPlayRequests(row.id, now) : [];

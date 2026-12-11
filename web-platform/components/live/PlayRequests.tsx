@@ -39,7 +39,7 @@ export function HostRequests({ stream, onChanged }: PanelProps) {
     try {
       await liveApi.answerPlay(stream.id, requestId, { action, timeControlId });
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Có lỗi xảy ra.");
+      setError(caught instanceof Error ? caught.message : "An error occurred.");
     } finally {
       setBusyId(null);
       onChanged();
@@ -49,9 +49,9 @@ export function HostRequests({ stream, onChanged }: PanelProps) {
   return (
     <Paper withBorder p="md" radius="md" bg="dark.6">
       <Stack gap="sm">
-        <Text fw={600}>Yêu cầu chơi ({stream.playRequests.length})</Text>
+        <Text fw={600}>Play requests ({stream.playRequests.length})</Text>
         <Select
-          label="Thể thức ván mời"
+          label="Invited game time control"
           value={timeControlId}
           allowDeselect={false}
           onChange={(value) => value && setTimeControlId(value)}
@@ -62,13 +62,13 @@ export function HostRequests({ stream, onChanged }: PanelProps) {
         />
         {gameRunning ? (
           <Text size="xs" c="dimmed">
-            Ván hiện tại chưa kết thúc. Bạn có thể mời người tiếp theo sau khi
-            ván xong.
+            The current game is not finished. You can invite the next person after
+            the game ends.
           </Text>
         ) : null}
         {stream.playRequests.length === 0 ? (
           <Text size="sm" c="dimmed">
-            Chưa có ai xin chơi.
+            No one has requested to play yet.
           </Text>
         ) : (
           stream.playRequests.map((request) => (
@@ -86,7 +86,7 @@ export function HostRequests({ stream, onChanged }: PanelProps) {
                   disabled={gameRunning || busyId !== null}
                   onClick={() => void answer(request.id, "accept")}
                 >
-                  Mời
+                  Invite
                 </Button>
                 <Button
                   size="compact-xs"
@@ -94,7 +94,7 @@ export function HostRequests({ stream, onChanged }: PanelProps) {
                   disabled={busyId !== null}
                   onClick={() => void answer(request.id, "decline")}
                 >
-                  Từ chối
+                  Decline
                 </Button>
               </Group>
             </Group>
@@ -133,7 +133,7 @@ export function RequestPlayButton({ stream, onChanged }: PanelProps) {
         await liveApi.requestPlay(stream.id);
       }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Có lỗi xảy ra.");
+      setError(caught instanceof Error ? caught.message : "An error occurred.");
     } finally {
       setBusy(false);
       onChanged();
@@ -148,12 +148,12 @@ export function RequestPlayButton({ stream, onChanged }: PanelProps) {
           loading={busy}
           onClick={() => void toggle()}
         >
-          {requested ? "Đã xin chơi · bấm để hủy" : "Xin chơi với host"}
+          {requested ? "Play requested · click to cancel" : "Request to play with host"}
         </Button>
         <Text size="xs" c="dimmed">
           {requested
-            ? "Chờ host mời. Khi được mời, nút Tham gia ván sẽ hiện ở bàn cờ. Yêu cầu hết hạn sau 2 phút."
-            : "Host sẽ chọn một người xem để mời vào ván."}
+            ? "Wait for the host to invite you. The Join game button will appear on the board. Requests expire after 2 minutes."
+            : "The host will choose a viewer to invite into the game."}
         </Text>
         {error ? (
           <Alert

@@ -37,12 +37,12 @@ export async function makeMove(
   await mutateOngoing(gameId, userId, async ({ tx, game, side, sans, now }) => {
     const plyCount = sans.length;
     if (activeSide(plyCount) !== side) {
-      throw new GameError("not_your_turn", "Chưa đến lượt bạn.", 409);
+      throw new GameError("not_your_turn", "It is not your turn.", 409);
     }
     if (input.expectedPly !== plyCount) {
       throw new GameError(
         "out_of_sync",
-        "Thế cờ đã thay đổi, hãy thử lại.",
+        "The position changed. Please try again.",
         409,
       );
     }
@@ -56,7 +56,7 @@ export async function makeMove(
         promotion: input.promotion,
       }).san;
     } catch {
-      throw new GameError("illegal_move", "Nước đi không hợp lệ.");
+      throw new GameError("illegal_move", "Illegal move.");
     }
 
     const clock = applyMoveToClock(
@@ -106,12 +106,12 @@ export async function resignGame(
   assertGameId(gameId);
   const cancelled = await db.transaction(async (tx) => {
     const game = await lockGame(tx, gameId);
-    if (!game) throw new GameError("not_found", "Không tìm thấy ván cờ.", 404);
+    if (!game) throw new GameError("not_found", "Game not found.", 404);
     if (game.status !== "waiting") return false;
     if (!sideOfUser(game, userId)) {
       throw new GameError(
         "forbidden",
-        "Bạn không phải người chơi của ván này.",
+        "You are not a player in this game.",
         403,
       );
     }
@@ -166,14 +166,14 @@ export async function respondDraw(
 
     if (action === "accept") {
       if (offered !== opponent) {
-        throw new GameError("invalid_state", "Đối thủ chưa xin hòa.", 409);
+        throw new GameError("invalid_state", "The opponent has not offered a draw.", 409);
       }
       await acceptDraw();
       return;
     }
     if (action === "decline") {
       if (offered !== opponent) {
-        throw new GameError("invalid_state", "Đối thủ chưa xin hòa.", 409);
+        throw new GameError("invalid_state", "The opponent has not offered a draw.", 409);
       }
       await tx
         .update(games)

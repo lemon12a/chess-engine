@@ -20,7 +20,7 @@ export async function POST(
     const { id } = await params;
     const { action } = await readJson(request);
     if (typeof action !== "string" || !ACTIONS.has(action as DrawAction)) {
-      throw new GameError("bad_request", "Thao tác xin hòa không hợp lệ.");
+      throw new GameError("bad_request", "Invalid draw action.");
     }
     await respondDraw(id, sessionUser.id, action as DrawAction);
     return { game: await getGameView(id, sessionUser.id) };

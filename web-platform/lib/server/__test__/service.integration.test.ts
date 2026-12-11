@@ -693,7 +693,7 @@ describe("buildView (hàm thuần)", () => {
     const [row] = await db.select().from(games).where(eq(games.id, id));
     const view = buildView(row, [], {}, null, T0);
     expect(view.viewer).toEqual({ userId: null, side: null, isCreator: false });
-    expect(view.white?.name).toBe("Khách đã rời");
+    expect(view.white?.name).toBe("Guest left");
   });
 });
 

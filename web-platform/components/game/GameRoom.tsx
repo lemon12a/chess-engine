@@ -78,7 +78,7 @@ export function GameRoom({ gameId }: { gameId: string }) {
         refresh();
       } else {
         setActionError(
-          caught instanceof Error ? caught.message : "Có lỗi xảy ra.",
+          caught instanceof Error ? caught.message : "An error occurred.",
         );
       }
     } finally {
@@ -88,19 +88,19 @@ export function GameRoom({ gameId }: { gameId: string }) {
 
   if (notFound) {
     return (
-      <Alert color="red" variant="light" title="Không tìm thấy ván cờ">
+      <Alert color="red" variant="light" title="Game not found">
         <Text size="sm" mb="xs">
-          Đường dẫn có thể sai hoặc ván đã bị xóa.
+          The link may be invalid or the game may have been removed.
         </Text>
         <Button component={Link} href="/" size="xs" variant="default">
-          Về sảnh
+          Back to lobby
         </Button>
       </Alert>
     );
   }
   if (!view || !chess) {
     return error ? (
-      <Alert color="red" variant="light" title="Không tải được ván cờ">
+      <Alert color="red" variant="light" title="Could not load the game">
         <Text size="sm">{error}</Text>
       </Alert>
     ) : (
@@ -122,18 +122,18 @@ export function GameRoom({ gameId }: { gameId: string }) {
   // ---- Ván chưa bắt đầu ----
   if (view.status === "waiting") {
     const host = view.white ?? view.black;
-    const hostSide = view.white ? "Trắng" : "Đen";
+    const hostSide = view.white ? "White" : "Black";
     return (
       <Paper withBorder p="lg" radius="md" bg="dark.6" maw={520} mx="auto">
         <Stack gap="md">
           <Group justify="space-between" wrap="nowrap">
             <Text fw={700} fz="lg">
-              {view.viewer.isCreator ? "Đang chờ đối thủ" : "Lời thách đấu"}
+              {view.viewer.isCreator ? "Waiting for an opponent" : "Challenge"}
             </Text>
             <Group gap={6}>
               <Badge variant="light">{view.timeControl.label}</Badge>
               <Badge variant="light" color={view.rated ? "brand" : "gray"}>
-                {view.rated ? "Xếp hạng" : "Giao hữu"}
+                {view.rated ? "Rated" : "Casual"}
               </Badge>
             </Group>
           </Group>
@@ -141,8 +141,8 @@ export function GameRoom({ gameId }: { gameId: string }) {
           {view.viewer.isCreator ? (
             <>
               <Text size="sm" c="dimmed">
-                Bạn cầm quân {hostSide}. Gửi đường dẫn này cho bạn bè, hoặc chờ
-                người khác nhận thách đấu trên sảnh.
+                You play {hostSide}. Share this link with a friend or wait for someone
+                to accept the challenge in the lobby.
               </Text>
               <Button
                 variant="default"
@@ -150,12 +150,12 @@ export function GameRoom({ gameId }: { gameId: string }) {
                   clipboard.copy(`${window.location.origin}/game/${view.id}`)
                 }
               >
-                {clipboard.copied ? "Đã sao chép" : "Sao chép đường dẫn"}
+                {clipboard.copied ? "Copied" : "Copy link"}
               </Button>
               <Group gap="xs">
                 <Loader size="xs" />
                 <Text size="sm" c="dimmed">
-                  Ván sẽ bắt đầu ngay khi có người tham gia.
+                  The game will start as soon as someone joins.
                 </Text>
               </Group>
               <Button
@@ -164,18 +164,18 @@ export function GameRoom({ gameId }: { gameId: string }) {
                 loading={busy}
                 onClick={() => void act(() => gameApi.resign(view.id))}
               >
-                Hủy thách đấu
+                Cancel challenge
               </Button>
             </>
           ) : (
             <>
               <Text size="sm">
-                <b>{host?.name}</b> ({host?.rating} Elo) thách đấu bạn, họ cầm
-                quân {hostSide}.
+                <b>{host?.name}</b> ({host?.rating} Elo) challenged you. They play
+                {hostSide}.
               </Text>
               {!view.rated ? (
                 <Text size="xs" c="dimmed">
-                  Ván giao hữu: không tính vào Elo.
+                  Casual game: Elo is not affected.
                 </Text>
               ) : null}
               <Button
@@ -187,7 +187,7 @@ export function GameRoom({ gameId }: { gameId: string }) {
                   })
                 }
               >
-                Tham gia ván
+                Join game
               </Button>
             </>
           )}
@@ -205,12 +205,12 @@ export function GameRoom({ gameId }: { gameId: string }) {
   if (!view.white || !view.black) {
     const result = describeResult(view);
     return (
-      <Alert color="gray" variant="light" title={result?.title ?? "Ván đã hủy"}>
+      <Alert color="gray" variant="light" title={result?.title ?? "Game cancelled"}>
         <Text size="sm" mb="xs">
           {result?.text}
         </Text>
         <Button component={Link} href="/" size="xs">
-          Về sảnh
+          Back to lobby
         </Button>
       </Alert>
     );
@@ -268,8 +268,8 @@ export function GameRoom({ gameId }: { gameId: string }) {
     const clockMs = color === "w" ? view!.clocks.whiteMs : view!.clocks.blackMs;
     return (
       <PlayerBar
-        name={info?.name ?? "Đối thủ"}
-        tag={side === color ? "Bạn" : info?.isGuest ? "Khách" : ""}
+        name={info?.name ?? "Opponent"}
+        tag={side === color ? "You" : info?.isGuest ? "Guest" : ""}
         color={color}
         captured={material.capturedBy[color]}
         advantage={material.advantage[color]}
@@ -294,14 +294,14 @@ export function GameRoom({ gameId }: { gameId: string }) {
   const statusText = result
     ? result.text
     : side === null
-      ? `Bạn đang xem ván này${view.delayMs ? ` (trễ ${Math.round(view.delayMs / 1000)} giây so với người chơi)` : ""}.`
+      ? `You are watching this game${view.delayMs ? ` (${Math.round(view.delayMs / 1000)} seconds behind the players)` : ""}.`
       : chess.isCheck()
         ? turn === side
-          ? "Bạn đang bị chiếu!"
-          : `${opponent?.name ?? "Đối thủ"} đang bị chiếu.`
+          ? "You are in check!"
+          : `${opponent?.name ?? "Opponent"} is in check.`
         : turn === side
-          ? "Đến lượt bạn."
-          : `Đến lượt ${opponent?.name ?? "đối thủ"}.`;
+          ? "Your turn."
+          : `${opponent?.name ?? "Opponent"}'s turn.`;
 
   const opponentOffline = opponentSide
     ? view.presence.offline[opponentSide]
@@ -357,11 +357,11 @@ export function GameRoom({ gameId }: { gameId: string }) {
             <Group gap={6} mb={8}>
               <Badge variant="light">{view.timeControl.label}</Badge>
               <Badge variant="light" color={view.rated ? "brand" : "gray"}>
-                {view.rated ? "Xếp hạng" : "Giao hữu"}
+                {view.rated ? "Rated" : "Casual"}
               </Badge>
               {side === null ? (
                 <Badge variant="light" color="blue">
-                  Đang xem
+                  Spectating
                 </Badge>
               ) : null}
             </Group>
@@ -374,17 +374,17 @@ export function GameRoom({ gameId }: { gameId: string }) {
             <Alert
               color="yellow"
               variant="light"
-              title={`${opponent?.name} mất kết nối`}
+              title={`${opponent?.name} disconnected`}
             >
               <Text size="sm">
-                Đồng hồ của họ đã dừng. Bạn thắng nếu họ không quay lại sau{" "}
-                {abandonSeconds} giây.
+                Their clock is paused. You win if they do not return within{" "}
+                {abandonSeconds} seconds.
               </Text>
             </Alert>
           ) : null}
 
           {drawOfferedToMe && ongoing ? (
-            <Alert color="blue" variant="light" title="Đối thủ xin hòa">
+            <Alert color="blue" variant="light" title="Opponent offers a draw">
               <Group gap="xs">
                 <Button
                   size="xs"
@@ -393,7 +393,7 @@ export function GameRoom({ gameId }: { gameId: string }) {
                     void act(() => gameApi.draw(view.id, "accept"))
                   }
                 >
-                  Đồng ý hòa
+                  Accept draw
                 </Button>
                 <Button
                   size="xs"
@@ -403,7 +403,7 @@ export function GameRoom({ gameId }: { gameId: string }) {
                     void act(() => gameApi.draw(view.id, "decline"))
                   }
                 >
-                  Từ chối
+                  Decline
                 </Button>
               </Group>
             </Alert>
@@ -420,7 +420,7 @@ export function GameRoom({ gameId }: { gameId: string }) {
                 </Text>
               ) : null}
               <Button component={Link} href="/" size="xs">
-                Về sảnh
+                Back to lobby
               </Button>
             </Alert>
           ) : null}
@@ -446,7 +446,7 @@ export function GameRoom({ gameId }: { gameId: string }) {
                   disabled={busy || drawOfferedByMe || view.plyCount < 2}
                   onClick={() => void act(() => gameApi.draw(view.id, "offer"))}
                 >
-                  {drawOfferedByMe ? "Đã xin hòa" : "Xin hòa"}
+                  {drawOfferedByMe ? "Draw offered" : "Offer draw"}
                 </Button>
                 <Button
                   variant="light"
@@ -463,10 +463,10 @@ export function GameRoom({ gameId }: { gameId: string }) {
                   onBlur={() => setConfirmResign(false)}
                 >
                   {confirmResign
-                    ? "Bấm lần nữa"
+                    ? "Click again"
                     : earlyEnd
-                      ? "Hủy ván"
-                      : "Xin thua"}
+                      ? "Cancel game"
+                      : "Resign"}
                 </Button>
               </>
             ) : null}
@@ -477,19 +477,18 @@ export function GameRoom({ gameId }: { gameId: string }) {
                 side !== null && ongoing ? undefined : { gridColumn: "1 / -1" }
               }
             >
-              Lật bàn cờ
+              Flip board
             </Button>
           </SimpleGrid>
 
           {side !== null && ongoing && earlyEnd ? (
             <Text size="xs" c="dimmed">
-              Ván kết thúc trước {MIN_PLIES_FOR_RESULT} nước đi sẽ bị hủy và
-              không tính Elo.
+              Games ending before {MIN_PLIES_FOR_RESULT} moves are cancelled and do not affect Elo.
             </Text>
           ) : null}
 
           <Anchor component={Link} href="/" size="sm" c="dimmed">
-            ← Về sảnh
+            ← Back to lobby
           </Anchor>
         </Stack>
       </Box>

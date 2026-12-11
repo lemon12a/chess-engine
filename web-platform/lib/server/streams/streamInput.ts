@@ -31,14 +31,14 @@ export function parseStreamInput(body: Record<string, unknown>): StreamInput {
   ) {
     throw new GameError(
       "bad_request",
-      "Độ trễ chỉ có thể là 5, 10 hoặc 20 giây.",
+      "The delay must be 5, 10, or 20 seconds.",
     );
   }
 
   // Mặc định giao hữu; host bật xếp hạng khi muốn.
   const rawRated = body.rated ?? false;
   if (typeof rawRated !== "boolean") {
-    throw new GameError("bad_request", "rated phải là true hoặc false.");
+    throw new GameError("bad_request", "Rated must be true or false.");
   }
   const rated = rawRated;
   return { title, delayMs, rated };

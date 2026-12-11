@@ -15,7 +15,7 @@ export async function POST(
     const body = await readJson(request);
     const action = str(body.action);
     if (action !== "accept" && action !== "decline") {
-      throw new GameError("bad_request", "Hành động không hợp lệ.");
+      throw new GameError("bad_request", "Invalid action.");
     }
     return answerPlayRequest(sessionUser.id, id, requestId, {
       action,

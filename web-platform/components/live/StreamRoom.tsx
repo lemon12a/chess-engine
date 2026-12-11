@@ -36,7 +36,7 @@ export function StreamRoom({ streamId }: { streamId: string }) {
       refresh();
     } catch (caught) {
       setActionError(
-        caught instanceof Error ? caught.message : "Có lỗi xảy ra.",
+        caught instanceof Error ? caught.message : "An error occurred.",
       );
     } finally {
       setEnding(false);
@@ -48,20 +48,20 @@ export function StreamRoom({ streamId }: { streamId: string }) {
       <Alert
         color="red"
         variant="light"
-        title="Không tìm thấy phòng livestream"
+        title="Livestream room not found"
       >
         <Text size="sm" mb="xs">
-          Đường dẫn có thể sai hoặc phòng đã bị xóa.
+          The link may be invalid or the room may have been removed.
         </Text>
         <Button component={Link} href="/watch" size="xs" variant="default">
-          Về danh sách
+          Back to list
         </Button>
       </Alert>
     );
   }
   if (!stream) {
     return error ? (
-      <Alert color="red" variant="light" title="Không tải được phòng">
+      <Alert color="red" variant="light" title="Could not load the room">
         <Text size="sm">{error}</Text>
       </Alert>
     ) : (
@@ -77,9 +77,9 @@ export function StreamRoom({ streamId }: { streamId: string }) {
   let gameArea;
   if (!live) {
     gameArea = (
-      <Alert color="gray" variant="light" title="Phòng đã kết thúc">
+      <Alert color="gray" variant="light" title="Room has ended">
         <Button component={Link} href="/watch" size="xs" mt="xs">
-          Về danh sách
+          Back to list
         </Button>
       </Alert>
     );
@@ -87,7 +87,7 @@ export function StreamRoom({ streamId }: { streamId: string }) {
     gameArea = (
       <Paper withBorder p="xl" radius="md" bg="dark.6">
         <Text size="sm" c="dimmed" ta="center">
-          Chưa có ván nào trong phòng. Ván sẽ hiện ở đây ngay khi bắt đầu.
+          No game has started in this room yet. It will appear here once it begins.
         </Text>
       </Paper>
     );
@@ -128,7 +128,7 @@ export function StreamRoom({ streamId }: { streamId: string }) {
                 </Badge>
               ) : (
                 <Badge color="gray" variant="light" size="sm">
-                  Đã kết thúc
+                  Ended
                 </Badge>
               )}
             </Group>
@@ -141,13 +141,13 @@ export function StreamRoom({ streamId }: { streamId: string }) {
             </Text>
             <Group gap={6}>
               <Badge variant="light" color={stream.rated ? "brand" : "gray"}>
-                {stream.rated ? "Xếp hạng" : "Giao hữu"}
+                {stream.rated ? "Rated" : "Casual"}
               </Badge>
               <Badge variant="light">
-                Trễ {Math.round(stream.delayMs / 1000)} giây
+                Delay {Math.round(stream.delayMs / 1000)} seconds
               </Badge>
               <Badge variant="light" color="blue">
-                {stream.viewerCount} đang xem
+                {stream.viewerCount} watching
               </Badge>
             </Group>
           </Stack>
@@ -166,15 +166,15 @@ export function StreamRoom({ streamId }: { streamId: string }) {
               }}
               onBlur={() => setConfirmEnd(false)}
             >
-              {confirmEnd ? "Bấm lần nữa" : "Kết thúc phòng"}
+              {confirmEnd ? "Click again" : "End room"}
             </Button>
           ) : null}
         </Group>
       </Paper>
 
       {live && !stream.hostOnline ? (
-        <Alert color="yellow" variant="light" title="Host đang mất kết nối">
-          <Text size="sm">Phòng sẽ tự đóng nếu host không quay lại.</Text>
+        <Alert color="yellow" variant="light" title="Host disconnected">
+          <Text size="sm">The room will close if the host does not return.</Text>
         </Alert>
       ) : null}
       {actionError ? (

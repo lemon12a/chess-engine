@@ -5,10 +5,10 @@ import { Group, Modal, UnstyledButton } from "@mantine/core";
 import { pieceSrc } from "@/lib/pieces";
 
 const CHOICES: { type: PieceSymbol; label: string }[] = [
-  { type: "q", label: "Hậu" },
-  { type: "r", label: "Xe" },
-  { type: "b", label: "Tượng" },
-  { type: "n", label: "Mã" },
+  { type: "q", label: "Queen" },
+  { type: "r", label: "Rook" },
+  { type: "b", label: "Bishop" },
+  { type: "n", label: "Knight" },
 ];
 
 interface PromotionModalProps {
@@ -20,7 +20,7 @@ interface PromotionModalProps {
 
 export function PromotionModal({ opened, color, onPick, onCancel }: PromotionModalProps) {
   return (
-    <Modal opened={opened} onClose={onCancel} title="Phong cấp thành" centered size="sm">
+    <Modal opened={opened} onClose={onCancel} title="Promote pawn" centered size="sm">
       <Group justify="center" gap="sm">
         {CHOICES.map((choice) => (
           <UnstyledButton

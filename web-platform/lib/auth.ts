@@ -14,7 +14,7 @@ export const auth = betterAuth({
     // chơi, chat, có Elo 1000 như mọi người. Khi họ đăng ký/đăng nhập, dữ liệu
     // được chuyển sang tài khoản thật rồi tài khoản khách mới bị xoá.
     anonymous({
-      generateName: () => `Khách ${Math.floor(1000 + Math.random() * 9000)}`,
+      generateName: () => `Guest ${Math.floor(1000 + Math.random() * 9000)}`,
       onLinkAccount: async ({ anonymousUser, newUser }) => {
         await transferGuestData(anonymousUser.user.id, newUser.user.id);
       },

@@ -38,7 +38,7 @@ export interface SaveAiGameInput {
 }
 
 function notFound(): never {
-  throw new GameError("not_found", "Không tìm thấy ván cờ.", 404);
+  throw new GameError("not_found", "Game not found.", 404);
 }
 
 function pgnResult(result: GameResult | null): string {
@@ -53,14 +53,14 @@ export async function createAiGame(
   input: { humanColor: unknown; levelId: unknown },
 ): Promise<string> {
   if (input.humanColor !== "w" && input.humanColor !== "b") {
-    throw new GameError("bad_request", "Màu quân không hợp lệ.");
+    throw new GameError("bad_request", "Invalid side.");
   }
   const levelId = input.levelId;
   if (
     typeof levelId !== "string" ||
     !LEVELS.some((level) => level.id === levelId)
   ) {
-    throw new GameError("bad_request", "Mức độ AI không hợp lệ.");
+    throw new GameError("bad_request", "Invalid AI level.");
   }
   const [row] = await db
     .insert(aiGames)
@@ -83,7 +83,7 @@ export async function saveAiGame(
       (san) => typeof san === "string" && san.length > 0 && san.length < 16,
     )
   ) {
-    throw new GameError("bad_request", "Danh sách nước đi không hợp lệ.");
+    throw new GameError("bad_request", "Invalid move list.");
   }
   const moveList = sans as string[];
 
@@ -110,7 +110,7 @@ export async function saveAiGame(
       if (JSON.stringify(row.sans) === JSON.stringify(moveList)) return saved();
       throw new GameError(
         "invalid_state",
-        "Ván này đã kết thúc, không thể sửa.",
+        "This game has ended and cannot be changed.",
         409,
       );
     }
@@ -121,7 +121,7 @@ export async function saveAiGame(
     } catch {
       throw new GameError(
         "bad_request",
-        "Danh sách nước đi có nước không hợp lệ.",
+        "The move list contains an invalid move.",
       );
     }
 
@@ -139,10 +139,10 @@ export async function saveAiGame(
         .select({ id: user.id, name: user.name, isAnonymous: user.isAnonymous })
         .from(user)
         .where(eq(user.id, userId));
-      const humanName = owner ? displayName(owner) : "Người chơi";
+      const humanName = owner ? displayName(owner) : "Player";
       const aiName = `ChessNet AI (${getLevel(row.levelId).label})`;
       pgn = buildPgn(moveList, {
-        Event: "Cờ Vua Online (đấu với AI)",
+        Event: "Online Chess (vs AI)",
         Date: row.createdAt.toISOString().slice(0, 10).replaceAll("-", "."),
         White: row.humanColor === "w" ? humanName : aiName,
         Black: row.humanColor === "b" ? humanName : aiName,

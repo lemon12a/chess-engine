@@ -50,7 +50,7 @@ export function WatchList() {
   if (games === null) {
     return (
       <Text size="sm" c="dimmed">
-        Đang tải…
+        Loading…
       </Text>
     );
   }
@@ -58,8 +58,8 @@ export function WatchList() {
     return (
       <Paper withBorder p="lg" radius="md" bg="dark.6">
         <Text size="sm" c="dimmed">
-          Hiện chưa có ván nào đang diễn ra. Ván mới sẽ hiện ở đây ngay khi bắt
-          đầu.
+          No games are currently in progress. New games will appear here as soon as
+          they start.
         </Text>
       </Paper>
     );
@@ -70,8 +70,8 @@ export function WatchList() {
         <Paper key={game.id} withBorder p="sm" radius="md" bg="dark.6">
           <Group justify="space-between" wrap="nowrap">
             <Stack gap={2} style={{ minWidth: 0 }}>
-              <PlayerLine player={game.white} fallback="Trắng" />
-              <PlayerLine player={game.black} fallback="Đen" />
+              <PlayerLine player={game.white} fallback="White" />
+              <PlayerLine player={game.black} fallback="Black" />
               <Group gap={6}>
                 <Badge variant="light" size="sm">
                   {game.timeControl}
@@ -81,10 +81,10 @@ export function WatchList() {
                   size="sm"
                   color={game.rated ? "brand" : "gray"}
                 >
-                  {game.rated ? "Xếp hạng" : "Giao hữu"}
+                  {game.rated ? "Rated" : "Casual"}
                 </Badge>
                 <Text size="xs" c="dimmed">
-                  {Math.ceil(game.plyCount / 2)} nước
+                  {Math.ceil(game.plyCount / 2)} moves
                 </Text>
               </Group>
             </Stack>

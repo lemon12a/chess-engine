@@ -16,7 +16,9 @@ export async function ensureSession() {
   if (data) return data;
   const result = await authClient.signIn.anonymous();
   if (result.error) {
-    throw new Error(result.error.message ?? "Không thể vào chơi với tư cách khách.");
+    throw new Error(
+      result.error.message ?? "Can't play as guests.",
+    );
   }
   return result.data;
 }
