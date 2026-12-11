@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge, Button, Group, Paper, Stack, Text } from "@mantine/core";
-import { gameApi } from "@/lib/game/api";
+import { gameApi } from "@/lib/client/api";
 import type { LiveGameSummary } from "@/lib/types/types";
 
 type Player = LiveGameSummary["white"];

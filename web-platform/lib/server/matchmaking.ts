@@ -5,16 +5,16 @@ import {
   MATCH_WINDOW,
   QUEUE_STALE_MS,
   RATING_CATEGORY,
-} from "./constants";
+} from "../chess/constants";
 import { GameError } from "./errors";
 import {
   abortWaitingGamesOf,
   ensureRating,
   findOngoingGameId,
   lockUsers,
-} from "./service";
+} from "./games";
 import { dbNowMs } from "./time";
-import { getTimeControl, ratingCategoryFor } from "./timeControls";
+import { getTimeControl, ratingCategoryFor } from "../chess/timeControls";
 import type { MatchStatus } from "../types/types";
 
 /** Phạm vi chênh lệch Elo được chấp nhận sau khi đã chờ `waitedMs`. */

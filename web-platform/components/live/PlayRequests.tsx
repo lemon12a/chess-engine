@@ -11,12 +11,12 @@ import {
   Text,
 } from "@mantine/core";
 import { ensureSession } from "@/lib/auth-client";
-import { liveApi } from "@/lib/game/api";
+import { liveApi } from "@/lib/client/api";
 import type { StreamView } from "@/lib/types/streamTypes";
 import {
   DEFAULT_TIME_CONTROL_ID,
   TIME_CONTROLS,
-} from "@/lib/game/timeControls";
+} from "@/lib/chess/timeControls";
 
 interface PanelProps {
   stream: StreamView;

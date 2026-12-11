@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Container } from "@mantine/core";
 import { ReplayView } from "@/components/history/ReplayView";
 import { auth } from "@/lib/auth";
-import { getReplay } from "@/lib/game/history";
+import { getReplay } from "@/lib/server/history";
 
 export default async function ReplayPage({
   params,

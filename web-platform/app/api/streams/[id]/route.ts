@@ -1,4 +1,4 @@
-import { getSessionUser, respond } from "@/lib/game/http";
+import { getSessionUser, respond } from "@/lib/server/http";
 import { getStreamView } from "@/lib/server/streams/streams";
 
 export const dynamic = "force-dynamic";

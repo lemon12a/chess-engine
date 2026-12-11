@@ -1,22 +1,22 @@
 import { and, count, desc, eq, gt, inArray, lt } from "drizzle-orm";
 import { db, games, ratings, streams, streamViewers, user } from "@/db/client";
-import { hasPendingRequest, loadPlayRequests } from "../../game/streamPlay";
+import { hasPendingRequest, loadPlayRequests } from "./streamPlay";
 import {
   DEFAULT_RATING,
   HEARTBEAT_WRITE_MS,
   RATING_CATEGORY,
   STREAM_HOST_FRESH_MS,
   STREAM_VIEWER_FRESH_MS,
-} from "./constants";
-import { GameError } from "./errors";
-import { displayName } from "./names";
-import type { StreamInput } from "../../game/streamInput";
+} from "../../chess/constants";
+import { GameError } from "../errors";
+import { displayName } from "../../chess/names";
+import type { StreamInput } from "./streamInput";
 import type {
   StreamHost,
   StreamSummary,
   StreamView,
 } from "../../types/streamTypes";
-import { dbNowMs } from "./time";
+import { dbNowMs } from "../time";
 import type { GameStatus } from "../../types/types";
 
 type StreamRow = typeof streams.$inferSelect;

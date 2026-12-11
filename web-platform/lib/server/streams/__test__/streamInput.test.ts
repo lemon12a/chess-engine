@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GameError } from "../errors";
+import { GameError } from "../../errors";
 import {
   parseChatBody,
   parseStreamInput,

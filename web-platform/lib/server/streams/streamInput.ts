@@ -3,8 +3,8 @@ import {
   STREAM_CHAT_MAX,
   STREAM_DELAYS_MS,
   STREAM_TITLE_MAX,
-} from "./constants";
-import { GameError } from "./errors";
+} from "../../chess/constants";
+import { GameError } from "../errors";
 
 export interface StreamInput {
   title: string;

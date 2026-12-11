@@ -12,13 +12,13 @@ import {
   PLAY_REQUEST_TTL_MS,
   PLAY_REQUESTS_MAX,
   RATING_CATEGORY,
-} from "./constants";
-import { GameError } from "./errors";
-import { displayName } from "./names";
-import { createChallenge, findOngoingGameId } from "../games/service";
+} from "../../chess/constants";
+import { GameError } from "../errors";
+import { displayName } from "../../chess/names";
+import { createChallenge, findOngoingGameId } from "../games";
 import type { StreamPlayRequest } from "../../types/streamTypes";
-import { dbNowMs } from "./time";
-import { getTimeControl } from "./timeControls";
+import { dbNowMs } from "../time";
+import { getTimeControl } from "../../chess/timeControls";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

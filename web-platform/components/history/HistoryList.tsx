@@ -14,7 +14,7 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
-import { historyApi } from "@/lib/game/api";
+import { historyApi } from "@/lib/client/api";
 import type { HistoryFilter, HistoryItem } from "@/lib/types/historyTypes";
 import {
   OUTCOME_COLOR,
@@ -23,7 +23,7 @@ import {
   formatPlayedAt,
   moveCount,
   signed,
-} from "@/lib/game/historyLabels";
+} from "@/lib/client/historyLabels";
 
 function HistoryRow({ item }: { item: HistoryItem }) {
   const details = [

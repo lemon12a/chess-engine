@@ -1,10 +1,10 @@
 import { and, asc, desc, eq, gt, inArray, or } from "drizzle-orm";
 import { aiGames, db, games, moves, user } from "@/db/client";
 import { getLevel } from "@/lib/levels";
-import { displayName } from "./names";
+import { displayName } from "../chess/names";
 import { dbNowMs } from "./time";
-import { formatTimeControl } from "./timeControls";
-import type { GameResult } from "./rules";
+import { formatTimeControl } from "../chess/timeControls";
+import type { GameResult } from "../chess/rules";
 import {
   HISTORY_PAGE_SIZE,
   type HistoryFilter,

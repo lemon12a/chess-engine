@@ -24,7 +24,7 @@ import {
   getGameView,
   joinGame,
   makeMove,
-} from "../games/service";
+} from "../games";
 
 let counter = 0;
 async function newUser(name = "Người chơi") {

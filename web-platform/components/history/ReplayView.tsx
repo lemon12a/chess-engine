@@ -19,9 +19,9 @@ import { MoveList } from "@/components/board/MoveList";
 import { PlayerBar } from "@/components/board/PlayerBar";
 import { findKingSquare } from "@/lib/chess/board";
 import { analyzeMaterial } from "@/lib/chess/material";
-import { REASON_LABEL, formatPlayedAt, signed } from "@/lib/game/historyLabels";
+import { REASON_LABEL, formatPlayedAt, signed } from "@/lib/client/historyLabels";
 import type { ReplayData } from "@/lib/types/historyTypes";
-import { replay } from "@/lib/game/rules";
+import { replay } from "@/lib/chess/rules";
 
 function resultTitle(data: ReplayData): string {
   if (data.status === "ongoing") return "Ván chưa kết thúc";

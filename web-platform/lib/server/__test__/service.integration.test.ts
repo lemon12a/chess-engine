@@ -30,7 +30,7 @@ import {
   makeMove,
   resignGame,
   respondDraw,
-} from "../games/service";
+} from "../games";
 import { joinQueue, leaveQueue, queueStatus } from "../matchmaking";
 import { transferGuestData } from "../guest";
 import { GameError } from "../errors";

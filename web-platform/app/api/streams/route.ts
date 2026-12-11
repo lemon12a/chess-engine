@@ -1,4 +1,4 @@
-import { readJson, requireUser, respond } from "@/lib/game/http";
+import { readJson, requireUser, respond } from "@/lib/server/http";
 import { parseStreamInput } from "@/lib/server/streams/streamInput";
 import { createStream, listLiveStreams } from "@/lib/server/streams/streams";
 

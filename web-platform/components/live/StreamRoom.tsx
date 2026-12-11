@@ -19,8 +19,8 @@ import {
   Title,
 } from "@mantine/core";
 import { GameRoom } from "@/components/game/GameRoom";
-import { liveApi } from "@/lib/game/api";
-import { useStreamView } from "@/lib/game/useStreamView";
+import { liveApi } from "@/lib/client/api";
+import { useStreamView } from "@/lib/client/useStreamView";
 
 export function StreamRoom({ streamId }: { streamId: string }) {
   const { stream, error, notFound, refresh } = useStreamView(streamId);

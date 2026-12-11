@@ -1,4 +1,4 @@
-import type { Side } from "./clock";
+import type { Side } from "../chess/clock";
 import type { GameView, PlayerInfo } from "../types/types";
 
 export interface ResultDescription {

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Box, Text } from "@mantine/core";
-import { formatClock } from "@/lib/game/timeControls";
+import { formatClock } from "@/lib/chess/timeControls";
 
 interface ClockDisplayProps {
   /** Thời gian còn lại do server tính tại thời điểm `baselinePerf`. */

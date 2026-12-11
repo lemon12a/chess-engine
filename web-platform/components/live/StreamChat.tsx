@@ -12,8 +12,8 @@ import {
   TextInput,
 } from "@mantine/core";
 import { ensureSession } from "@/lib/auth-client";
-import { liveApi } from "@/lib/game/api";
-import { STREAM_CHAT_MAX } from "@/lib/game/constants";
+import { liveApi } from "@/lib/client/api";
+import { STREAM_CHAT_MAX } from "@/lib/chess/constants";
 import type { StreamMessage } from "@/lib/types/streamTypes";
 
 const POLL_MS = 1500;

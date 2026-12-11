@@ -1,4 +1,4 @@
-import { readJson, requireUser, respond } from "@/lib/game/http";
+import { readJson, requireUser, respond } from "@/lib/server/http";
 import { listMessages, sendMessage } from "@/lib/server/streams/streamChat";
 import { parseChatBody } from "@/lib/server/streams/streamInput";
 

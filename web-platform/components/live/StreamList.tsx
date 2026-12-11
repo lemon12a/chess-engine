@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge, Button, Group, Paper, Stack, Text } from "@mantine/core";
-import { liveApi } from "@/lib/game/api";
+import { liveApi } from "@/lib/client/api";
 import type { StreamSummary } from "@/lib/types/streamTypes";
 
 export function StreamList() {

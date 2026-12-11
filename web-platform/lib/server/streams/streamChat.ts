@@ -1,11 +1,11 @@
 import { and, asc, desc, eq, gt } from "drizzle-orm";
 import { db, streamMessages, streams, user } from "@/db/client";
-import { STREAM_CHAT_COOLDOWN_MS, STREAM_CHAT_PAGE } from "./constants";
-import { GameError } from "./errors";
-import { displayName } from "./names";
+import { STREAM_CHAT_COOLDOWN_MS, STREAM_CHAT_PAGE } from "../../chess/constants";
+import { GameError } from "../errors";
+import { displayName } from "../../chess/names";
 import { assertStreamId } from "./streams";
 import type { StreamMessage } from "../../types/streamTypes";
-import { dbNowMs } from "./time";
+import { dbNowMs } from "../time";
 
 type MessageRow = typeof streamMessages.$inferSelect;
 

@@ -1,6 +1,6 @@
-import { GameError } from "@/lib/game/errors";
-import { readJson, requireUser, respond, str } from "@/lib/game/http";
-import { joinQueue, leaveQueue, queueStatus } from "@/lib/game/matchmaking";
+import { GameError } from "@/lib/server/errors";
+import { readJson, requireUser, respond, str } from "@/lib/server/http";
+import { joinQueue, leaveQueue, queueStatus } from "@/lib/server/matchmaking";
 
 export const dynamic = "force-dynamic";
 

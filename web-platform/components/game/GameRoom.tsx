@@ -18,11 +18,11 @@ import {
   Text,
 } from "@mantine/core";
 import { ensureSession } from "@/lib/auth-client";
-import { ApiError, gameApi } from "@/lib/game/api";
-import { MIN_PLIES_FOR_RESULT } from "@/lib/game/constants";
-import { describeResult } from "@/lib/game/labels";
-import { replay } from "@/lib/game/rules";
-import { useGameView } from "@/lib/game/useGameView";
+import { ApiError, gameApi } from "@/lib/client/api";
+import { MIN_PLIES_FOR_RESULT } from "@/lib/chess/constants";
+import { describeResult } from "@/lib/client/labels";
+import { replay } from "@/lib/chess/rules";
+import { useGameView } from "@/lib/client/useGameView";
 import type { GameView, PlayerInfo } from "@/lib/types/types";
 import { findKingSquare } from "@/lib/chess/board";
 import { analyzeMaterial } from "@/lib/chess/material";

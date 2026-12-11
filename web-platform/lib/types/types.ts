@@ -1,5 +1,5 @@
-import type { GameResult, ResultReason } from "../game/rules";
-import type { Side } from "../game/clock";
+import type { GameResult, ResultReason } from "../chess/rules";
+import type { Side } from "../chess/clock";
 
 export type GameStatus = "waiting" | "ongoing" | "finished" | "aborted";
 

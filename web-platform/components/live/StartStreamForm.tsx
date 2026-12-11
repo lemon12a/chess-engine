@@ -14,12 +14,12 @@ import {
   Text,
   TextInput,
 } from "@mantine/core";
-import { ApiError, gameApi, liveApi } from "@/lib/game/api";
+import { ApiError, gameApi, liveApi } from "@/lib/client/api";
 import {
   DEFAULT_SPECTATOR_DELAY_MS,
   STREAM_DELAYS_MS,
   STREAM_TITLE_MAX,
-} from "@/lib/game/constants";
+} from "@/lib/chess/constants";
 
 export function StartStreamForm() {
   const router = useRouter();
