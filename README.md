@@ -19,3 +19,4 @@ pip install chess torch
 
 ### References:
 - Chess pieces: Colin M.L. Burnett's cburnett (GPLv2+) from Lichess.
+- Stockfish (GPLv3) — https://stockfishchess.org
