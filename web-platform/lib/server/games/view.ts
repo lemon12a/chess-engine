@@ -116,7 +116,12 @@ export interface MoveRow {
   blackMsAfter: number;
 }
 
-type PlayerRecord = { name: string; isGuest: boolean; rating: number };
+type PlayerRecord = {
+  name: string;
+  isGuest: boolean;
+  rating: number;
+  image: string | null;
+};
 
 export async function loadPlayers(
   exec: Reader,
@@ -126,7 +131,12 @@ export async function loadPlayers(
   const realIds = ids.filter((id): id is string => Boolean(id));
   if (realIds.length === 0) return {};
   const users = await exec
-    .select({ id: user.id, name: user.name, isAnonymous: user.isAnonymous })
+    .select({
+      id: user.id,
+      name: user.name,
+      isAnonymous: user.isAnonymous,
+      image: user.image,
+    })
     .from(user)
     .where(inArray(user.id, realIds));
   const rated = await exec
@@ -141,6 +151,7 @@ export async function loadPlayers(
       name: displayName(u),
       isGuest: Boolean(u.isAnonymous),
       rating: rated.find((r) => r.userId === u.id)?.rating ?? DEFAULT_RATING,
+      image: u.image,
     };
   }
   return result;
@@ -239,6 +250,7 @@ export function buildView(
       name: "Guest left",
       isGuest: true,
       rating: DEFAULT_RATING,
+      image: null,
     };
     const withDelta =
       showEnd && game.rated && before !== null && after !== null;
@@ -247,6 +259,7 @@ export function buildView(
       name: record.name,
       isGuest: record.isGuest,
       rating: record.rating,
+      image: record.image,
       ratingBefore: withDelta ? before : null,
       ratingAfter: withDelta ? after : null,
     };

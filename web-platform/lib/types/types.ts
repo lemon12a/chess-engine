@@ -11,6 +11,8 @@ export interface PlayerInfo {
   /** Chỉ có khi ván xếp hạng đã kết thúc. */
   ratingBefore: number | null;
   ratingAfter: number | null;
+  /** Value of user.image: a preset like "piece:wN:3", or null for the default avatar. */
+  image: string | null;
 }
 
 /** Toàn bộ những gì trình duyệt cần để vẽ một ván. Server tính sẵn, client chỉ hiển thị. */
