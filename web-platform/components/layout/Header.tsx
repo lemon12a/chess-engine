@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Avatar,
   Box,
   Burger,
   Button,
@@ -19,6 +18,7 @@ import {
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { authClient } from "@/lib/auth-client";
+import { UserAvatar } from "@/components/UserAvatar";
 
 type NavItem = { label: string; href: string; soon?: boolean };
 
@@ -27,6 +27,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Play", href: "/" },
   { label: "Watch live", href: "/watch" },
   { label: "History", href: "/history" },
+  { label: "Profile", href: "/profile" },
   { label: "AI model", href: "/model", soon: true },
 ];
 
@@ -94,20 +95,22 @@ function Brand() {
 }
 
 function UserMenu({
+  id,
   name,
+  image,
   onSignOut,
 }: {
+  id: string;
   name: string;
+  image?: string | null;
   onSignOut: () => void;
 }) {
   return (
     <Menu position="bottom-end" width={200} shadow="md">
       <Menu.Target>
-        <UnstyledButton aria-label="Menu">
+        <UnstyledButton aria-label="Account menu">
           <Group gap="xs" wrap="nowrap">
-            <Avatar color="brand" radius="xl" size={34}>
-              {name.charAt(0).toUpperCase()}
-            </Avatar>
+            <UserAvatar userId={id} image={image} size={34} />
             <Text size="sm" fw={500}>
               {name}
             </Text>
@@ -116,7 +119,9 @@ function UserMenu({
       </Menu.Target>
       <Menu.Dropdown>
         <Menu.Label>Account</Menu.Label>
-        <Menu.Item disabled>Profile (coming soon)</Menu.Item>
+        <Menu.Item component={Link} href="/profile">
+          Profile
+        </Menu.Item>
         <Menu.Divider />
         <Menu.Item color="red" onClick={onSignOut}>
           Sign out
@@ -170,7 +175,12 @@ export function Header() {
 
             <Group gap="xs" wrap="nowrap" visibleFrom="sm">
               {isPending ? null : member ? (
-                <UserMenu name={member.name} onSignOut={handleSignOut} />
+                <UserMenu
+                  id={member.id}
+                  name={member.name}
+                  image={member.image}
+                  onSignOut={handleSignOut}
+                />
               ) : (
                 <>
                   {session ? (

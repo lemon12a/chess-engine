@@ -168,3 +168,15 @@ export const liveApi = {
       )
     ).gameId,
 };
+
+export const profileApi = {
+  update: async (body: { name?: string; image?: string | null }) =>
+    (
+      await request<{
+        user: { id: string; name: string; image: string | null };
+      }>("/api/profile", {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      })
+    ).user,
+};
