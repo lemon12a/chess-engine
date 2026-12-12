@@ -125,3 +125,29 @@ describe("guest sign-up", () => {
     expect(row.image).toBe("piece:wK:0");
   });
 });
+
+describe("built-in better-auth update endpoint", () => {
+  const update = (cookie: string, body: unknown) =>
+    auth.handler(
+      new Request(`${ORIGIN}/api/auth/update-user`, {
+        method: "POST",
+        headers: { cookie, origin: ORIGIN, "content-type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    );
+
+  it("rejects invalid values and accepts valid ones", async () => {
+    const cookie = await signInAsGuest();
+    const before = await me(cookie);
+    expect((await update(cookie, { name: "Guest 1234" })).ok).toBe(false);
+    expect(
+      (await update(cookie, { image: "https://evil.example/x.png" })).ok,
+    ).toBe(false);
+    expect((await me(cookie)).user.name).toBe(before.user.name);
+
+    expect(
+      (await update(cookie, { name: "Cool Rook", image: "piece:wK:1" })).status,
+    ).toBe(200);
+    expect((await me(cookie)).user.name).toBe("Cool Rook");
+  });
+});

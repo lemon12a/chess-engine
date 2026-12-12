@@ -3,6 +3,9 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { anonymous } from "better-auth/plugins";
 import { db } from "@/db/client";
 import { transferGuestData } from "@/lib/server/guest";
+import { isValidAvatarValue } from "@/lib/avatar";
+import { validateDisplayName } from "@/lib/profile";
+import { APIError } from "better-auth/api";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg" }),
@@ -20,4 +23,22 @@ export const auth = betterAuth({
       },
     }),
   ],
+  databaseHooks: {
+    user: {
+      update: {
+        // Returning false cancels the update. Only checks fields that are present.
+        before: async (data) => {
+          if ("name" in data) {
+            const check = validateDisplayName(data.name);
+            if (!check.ok) {
+              throw new APIError("BAD_REQUEST", { message: check.message });
+            }
+          }
+          if ("image" in data && !isValidAvatarValue(data.image ?? null)) {
+            throw new APIError("BAD_REQUEST", { message: "Invalid avatar." });
+          }
+        },
+      },
+    },
+  },
 });
