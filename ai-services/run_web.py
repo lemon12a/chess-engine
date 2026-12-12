@@ -78,7 +78,10 @@ def ai_move(req: MoveRequest) -> MoveResponse:
     simulations = max(1, min(req.simulations, MAX_SIMULATIONS))
     best_move = mcts_search(board, model, num_simulations=simulations)
     return MoveResponse(move=best_move.uci())
-
+    
+@app.get("/")
+def health_check():
+    return {"status": "ok", "service": "chess-ai"}
 
 @app.get("/health")
 def health():
