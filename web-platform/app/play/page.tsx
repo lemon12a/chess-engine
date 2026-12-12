@@ -1,5 +1,5 @@
 import { Container } from "@mantine/core";
-import { AiGame } from "@/components/ai-game/AiGame";
+import { ChessBoard } from "@/components/ai-game/AiGame";
 import { getLevel } from "@/lib/levels";
 
 export default async function PlayPage({
@@ -14,7 +14,7 @@ export default async function PlayPage({
   return (
     <Container size="lg" py="lg">
       {/* key: đổi màu/mức độ trên URL thì tạo lại bàn cờ từ đầu */}
-      <AiGame
+      <ChessBoard
         key={`${humanColor}-${selectedLevel.id}`}
         humanColor={humanColor}
         levelId={selectedLevel.id}

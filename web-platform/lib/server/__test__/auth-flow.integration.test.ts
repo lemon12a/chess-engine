@@ -80,7 +80,7 @@ describe("khách vào chơi qua HTTP thật", () => {
     const cookie = await signInAsGuest();
     const me = await json(await meRoute(call(cookie, "/api/me")));
     expect(me.user.isGuest).toBe(true);
-    expect(me.user.name).toMatch(/^Khách \d{4}$/);
+    expect(me.user.name).toMatch(/^Guest \d{4}$/);
     expect(me.rating).toBe(1000);
     const [row] = await db.select().from(user).where(eq(user.id, me.user.id));
     expect(row.isAnonymous).toBe(true);
