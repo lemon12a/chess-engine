@@ -266,6 +266,8 @@ export function ChessBoard({
         advantage={material.advantage[color]}
         active={!isOver && turn === color}
         thinking={!isHuman && aiThinking}
+        userId={isHuman ? session?.user.id : undefined}
+        image={isHuman ? session?.user.image : undefined}
       />
     );
   }

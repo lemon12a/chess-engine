@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Color, PieceSymbol } from "chess.js";
 import { Badge, Box, Group, Paper, Stack, Text } from "@mantine/core";
 import { pieceSrc } from "@/lib/pieces";
+import { UserAvatar } from "@/components/UserAvatar";
 
 interface PlayerBarProps {
   name: string;
@@ -17,6 +18,8 @@ interface PlayerBarProps {
   clock?: ReactNode;
   /** Người chơi đang mất kết nối. */
   offline?: boolean;
+  userId?: string;
+  image?: string | null;
 }
 
 export function PlayerBar({
@@ -30,6 +33,8 @@ export function PlayerBar({
   rating,
   clock,
   offline,
+  userId,
+  image,
 }: PlayerBarProps) {
   const opponent: Color = color === "w" ? "b" : "w";
 
@@ -45,21 +50,25 @@ export function PlayerBar({
     >
       <Group justify="space-between" wrap="nowrap">
         <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
-          <Box
-            w={36}
-            h={36}
-            style={{
-              background: "#dcdcdc",
-              borderRadius: 8,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexShrink: 0,
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={pieceSrc(color, "k")} alt="" width={28} height={28} />
-          </Box>
+          {userId ? (
+            <UserAvatar userId={userId} image={image} side={color} />
+          ) : (
+            <Box
+              w={36}
+              h={36}
+              style={{
+                background: "#dcdcdc",
+                borderRadius: 8,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={pieceSrc(color, "k")} alt="" width={28} height={28} />
+            </Box>
+          )}
           <Stack gap={2} style={{ minWidth: 0 }}>
             <Group gap={6} wrap="nowrap">
               <Text size="sm" fw={600} lh={1.2} truncate>

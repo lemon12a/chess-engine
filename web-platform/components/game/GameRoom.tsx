@@ -141,8 +141,8 @@ export function GameRoom({ gameId }: { gameId: string }) {
           {view.viewer.isCreator ? (
             <>
               <Text size="sm" c="dimmed">
-                You play {hostSide}. Share this link with a friend or wait for someone
-                to accept the challenge in the lobby.
+                You play {hostSide}. Share this link with a friend or wait for
+                someone to accept the challenge in the lobby.
               </Text>
               <Button
                 variant="default"
@@ -170,7 +170,8 @@ export function GameRoom({ gameId }: { gameId: string }) {
           ) : (
             <>
               <Text size="sm">
-                <b>{host?.name}</b> ({host?.rating} Elo) challenged you. They play
+                <b>{host?.name}</b> ({host?.rating} Elo) challenged you. They
+                play
                 {hostSide}.
               </Text>
               {!view.rated ? (
@@ -205,7 +206,11 @@ export function GameRoom({ gameId }: { gameId: string }) {
   if (!view.white || !view.black) {
     const result = describeResult(view);
     return (
-      <Alert color="gray" variant="light" title={result?.title ?? "Game cancelled"}>
+      <Alert
+        color="gray"
+        variant="light"
+        title={result?.title ?? "Game cancelled"}
+      >
         <Text size="sm" mb="xs">
           {result?.text}
         </Text>
@@ -287,6 +292,8 @@ export function GameRoom({ gameId }: { gameId: string }) {
             onFlag={handleFlag}
           />
         }
+        userId={info?.id ?? undefined}
+        image={info?.image}
       />
     );
   }
@@ -483,7 +490,8 @@ export function GameRoom({ gameId }: { gameId: string }) {
 
           {side !== null && ongoing && earlyEnd ? (
             <Text size="xs" c="dimmed">
-              Games ending before {MIN_PLIES_FOR_RESULT} moves are cancelled and do not affect Elo.
+              Games ending before {MIN_PLIES_FOR_RESULT} moves are cancelled and
+              do not affect Elo.
             </Text>
           ) : null}
 
