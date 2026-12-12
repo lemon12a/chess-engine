@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Chess } from "chess.js";
-import { useClipboard } from "@mantine/hooks";
+import { useClipboard, useLocalStorage } from "@mantine/hooks";
 import {
   Anchor,
   Badge,
@@ -12,25 +12,33 @@ import {
   Group,
   Paper,
   Stack,
+  Switch,
   Text,
 } from "@mantine/core";
 import { BoardGrid } from "@/components/board/BoardGrid";
+import { EvalBar } from "@/lib/engine/EvalBar";
 import { MoveList } from "@/components/board/MoveList";
 import { PlayerBar } from "@/components/board/PlayerBar";
 import { findKingSquare } from "@/lib/chess/board";
 import { analyzeMaterial } from "@/lib/chess/material";
-import { REASON_LABEL, formatPlayedAt, signed } from "@/lib/client/historyLabels";
+import { fensFromSans } from "@/lib/engine/position";
+import { useGameAnalysis } from "@/lib/engine/useGameAnalysis";
+import {
+  REASON_LABEL,
+  formatPlayedAt,
+  signed,
+} from "@/lib/client/historyLabels";
 import type { ReplayData } from "@/lib/types/historyTypes";
 import { replay } from "@/lib/chess/rules";
 
 function resultTitle(data: ReplayData): string {
-  if (data.status === "ongoing") return "Game unfinished";
+  if (data.status === "ongoing") return "Unfinished game";
   if (data.status === "aborted" || data.result === "aborted")
-    return "Game cancelled";
+    return "Game aborted";
   if (data.result === "draw") return "Draw";
   const winner = data.result === "white" ? "w" : "b";
   if (data.myColor) return winner === data.myColor ? "You won" : "You lost";
-  return winner === "w" ? "White wins" : "Black wins";
+  return winner === "w" ? "White won" : "Black won";
 }
 
 function safeReplay(sans: string[]): Chess {
@@ -46,6 +54,15 @@ export function ReplayView({ data }: { data: ReplayData }) {
   const [ply, setPly] = useState(total); // mở ra ở thế cờ cuối cùng
   const [flipped, setFlipped] = useState(data.myColor === "b");
   const clipboard = useClipboard({ timeout: 2000 });
+
+  // Thanh đánh giá: bật sẵn ở trang xem lại, nhớ lựa chọn của người dùng.
+  const [evalEnabled, setEvalEnabled] = useLocalStorage<boolean>({
+    key: "chess.evalBar.replay",
+    defaultValue: true,
+  });
+  const fens = useMemo(() => fensFromSans(data.sans), [data.sans]);
+  const analysis = useGameAnalysis({ fens, ply, enabled: evalEnabled });
+  const currentEval = analysis.results[ply] ?? null;
 
   // ← → chuyển nước, Home/End về đầu/cuối.
   useEffect(() => {
@@ -125,10 +142,18 @@ export function ReplayView({ data }: { data: ReplayData }) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `co-vua-${data.id.slice(0, 8)}.pgn`;
+    link.download = `chess-${data.id.slice(0, 8)}.pgn`;
     link.click();
     URL.revokeObjectURL(url);
   }
+
+  const analysisStatus = analysis.error
+    ? `Engine unavailable: ${analysis.error}`
+    : analysis.analyzed < analysis.total
+      ? `Analyzing… ${analysis.analyzed}/${analysis.total} positions`
+      : currentEval && currentEval.depth > 0
+        ? `Stockfish · depth ${currentEval.depth}`
+        : "Analysis complete";
 
   return (
     <Box
@@ -140,23 +165,34 @@ export function ReplayView({ data }: { data: ReplayData }) {
         alignItems: "flex-start",
       }}
     >
-      {/* ---- Cột bàn cờ ---- */}
+      {/* ---- Board column ---- */}
       <Stack gap="xs" style={{ flex: "1 1 360px", maxWidth: 560, minWidth: 0 }}>
         {renderBar(topColor)}
-        <BoardGrid
-          board={board}
-          flipped={flipped}
-          selected={null}
-          legalTargets={[]}
-          lastMove={lastMove}
-          checkedKingSquare={checkedKingSquare}
-          clickable={false}
-          onSquareClick={() => {}}
-        />
+        <Box style={{ display: "flex", alignItems: "stretch", gap: 8 }}>
+          {evalEnabled ? (
+            <EvalBar
+              score={currentEval?.score ?? null}
+              flipped={flipped}
+              loading={currentEval === null}
+            />
+          ) : null}
+          <Box style={{ flex: 1, minWidth: 0 }}>
+            <BoardGrid
+              board={board}
+              flipped={flipped}
+              selected={null}
+              legalTargets={[]}
+              lastMove={lastMove}
+              checkedKingSquare={checkedKingSquare}
+              clickable={false}
+              onSquareClick={() => {}}
+            />
+          </Box>
+        </Box>
         {renderBar(bottomColor)}
       </Stack>
 
-      {/* ---- Cột thông tin bên phải ---- */}
+      {/* ---- Info column ---- */}
       <Stack gap="sm" style={{ flex: "1 1 280px", maxWidth: 360, minWidth: 0 }}>
         <Paper withBorder p="md" radius="md" bg="dark.6">
           <Text fw={700} size="lg">
@@ -168,7 +204,8 @@ export function ReplayView({ data }: { data: ReplayData }) {
             </Text>
           ) : data.status === "ongoing" ? (
             <Text size="sm" c="dimmed">
-              This game was not completed. You can still review the moves that were played.
+              This game was not finished (you left midway). You can still review
+              the moves that were played.
             </Text>
           ) : null}
           <Group gap={6} mt="sm">
@@ -196,12 +233,26 @@ export function ReplayView({ data }: { data: ReplayData }) {
           </Text>
         </Paper>
 
+        <Paper withBorder p="md" radius="md" bg="dark.6">
+          <Switch
+            checked={evalEnabled}
+            onChange={(event) => setEvalEnabled(event.currentTarget.checked)}
+            label="Evaluation bar"
+            description="Position analysis by the Stockfish engine, running in your browser."
+          />
+          {evalEnabled ? (
+            <Text size="xs" c={analysis.error ? "red" : "dimmed"} mt="xs">
+              {analysisStatus}
+            </Text>
+          ) : null}
+        </Paper>
+
         <MoveList sans={data.sans} activePly={ply} onSelect={setPly} />
 
         <Group grow gap="xs">
           <Button
             variant="default"
-            aria-label="Go to the start"
+            aria-label="Go to start"
             disabled={ply === 0}
             onClick={() => setPly(0)}
           >
@@ -209,7 +260,7 @@ export function ReplayView({ data }: { data: ReplayData }) {
           </Button>
           <Button
             variant="default"
-            aria-label="Go back one move"
+            aria-label="Previous move"
             disabled={ply === 0}
             onClick={() => setPly(ply - 1)}
           >
@@ -217,7 +268,7 @@ export function ReplayView({ data }: { data: ReplayData }) {
           </Button>
           <Button
             variant="default"
-            aria-label="Go forward one move"
+            aria-label="Next move"
             disabled={ply === total}
             onClick={() => setPly(ply + 1)}
           >
@@ -225,7 +276,7 @@ export function ReplayView({ data }: { data: ReplayData }) {
           </Button>
           <Button
             variant="default"
-            aria-label="Go to the end"
+            aria-label="Go to end"
             disabled={ply === total}
             onClick={() => setPly(total)}
           >

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Chess, type Color, type Move, type Square } from "chess.js";
+import { useLocalStorage } from "@mantine/hooks";
 import {
   Alert,
   Anchor,
@@ -13,6 +14,7 @@ import {
   Paper,
   SimpleGrid,
   Stack,
+  Switch,
   Text,
 } from "@mantine/core";
 import { authClient, ensureSession } from "@/lib/auth-client";
@@ -21,7 +23,9 @@ import { getAiParams } from "@/lib/levels";
 import { findKingSquare } from "@/lib/chess/board";
 import { analyzeMaterial } from "@/lib/chess/material";
 import { getGameStatus } from "@/lib/chess/outcome";
+import { useEvaluation } from "@/lib/engine/useEvaluation";
 import { BoardGrid } from "@/components/board/BoardGrid";
+import { EvalBar } from "@/lib/engine/EvalBar";
 import { MoveList } from "@/components/board/MoveList";
 import { PlayerBar } from "@/components/board/PlayerBar";
 
@@ -29,7 +33,7 @@ const AI_SERVICE_URL =
   process.env.NEXT_PUBLIC_AI_SERVICE_URL ?? "http://localhost:8000";
 const MIN_THINK_MS = 1000; // AI "suy nghĩ" tối thiểu 1 giây cho tự nhiên
 
-interface AiGameProps {
+interface ChessBoardProps {
   humanColor: Color;
   levelId: string;
   levelLabel: string;
@@ -50,7 +54,11 @@ function delay(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
+export function ChessBoard({
+  humanColor,
+  levelId,
+  levelLabel,
+}: ChessBoardProps) {
   // Một đối tượng Chess duy nhất cho cả ván; `setVersion` chỉ dùng để ép render
   // lại mỗi khi thế cờ thay đổi.
   const [game] = useState(() => new Chess());
@@ -73,6 +81,14 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
   const { data: session } = authClient.useSession();
   const humanName = session?.user.name ?? "Guest";
 
+  // ---- Thanh đánh giá (Stockfish) ----
+  // Chỉ có ở ván với AI: ván này không tính Elo nên không có chuyện gian lận.
+  // Ván giữa người với người đang diễn ra tuyệt đối KHÔNG dùng tính năng này.
+  const [evalEnabled, setEvalEnabled] = useLocalStorage<boolean>({
+    key: "chess.evalBar.vsAi",
+    defaultValue: false,
+  });
+
   // ---- Dữ liệu suy ra từ thế cờ hiện tại ----
   const turn = game.turn();
   const board = game.board();
@@ -94,6 +110,8 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
     resigned,
     aiThinking,
   });
+
+  const evaluation = useEvaluation(game.fen(), evalEnabled);
 
   // ---- Lưu lịch sử ----
   // Gửi toàn bộ danh sách nước đi hiện tại; server tự kiểm tra và suy ra kết quả.
@@ -134,7 +152,8 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ fen: game.fen(), ...getAiParams(levelId) }),
       }).then((res) => {
-        if (!res.ok) throw new Error(`AI service trả về lỗi ${res.status}`);
+        if (!res.ok)
+          throw new Error(`The AI service returned error ${res.status}`);
         return res.json() as Promise<{ move: string }>;
       });
 
@@ -147,7 +166,7 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
       try {
         game.move({ from, to, promotion });
       } catch {
-        throw new Error(`AI trả về nước đi không hợp lệ: ${data.move}`);
+        throw new Error(`The AI returned an illegal move: ${data.move}`);
       }
       setVersion((v) => v + 1);
       persist();
@@ -156,10 +175,10 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
       // TypeError = không kết nối được (service tắt, sai cổng, bị CORS chặn)
       setAiError(
         error instanceof TypeError
-          ? "Can't get response from AI service"
+          ? "No response from the AI service"
           : error instanceof Error
             ? error.message
-            : "Undefined error",
+            : "Unknown error",
       );
     } finally {
       if (myRequest === requestIdRef.current) setAiThinking(false);
@@ -261,64 +280,95 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
         alignItems: "flex-start",
       }}
     >
-      {/* ---- Cột bàn cờ ---- */}
+      {/* ---- Board column ---- */}
       <Stack gap="xs" style={{ flex: "1 1 360px", maxWidth: 560, minWidth: 0 }}>
         {renderBar(topColor)}
-        <BoardGrid
-          board={board}
-          flipped={flipped}
-          selected={selected}
-          legalTargets={legalTargets}
-          lastMove={lastMove}
-          checkedKingSquare={checkedKingSquare}
-          clickable={!isOver && !aiThinking}
-          onSquareClick={handleSquareClick}
-        />
+        <Box style={{ display: "flex", alignItems: "stretch", gap: 8 }}>
+          {evalEnabled ? (
+            <EvalBar
+              score={evaluation.score}
+              flipped={flipped}
+              loading={evaluation.thinking}
+            />
+          ) : null}
+          <Box style={{ flex: 1, minWidth: 0 }}>
+            <BoardGrid
+              board={board}
+              flipped={flipped}
+              selected={selected}
+              legalTargets={legalTargets}
+              lastMove={lastMove}
+              checkedKingSquare={checkedKingSquare}
+              clickable={!isOver && !aiThinking}
+              onSquareClick={handleSquareClick}
+            />
+          </Box>
+        </Box>
         {renderBar(bottomColor)}
       </Stack>
 
-      {/* ---- Cột thông tin bên phải ---- */}
+      {/* ---- Info column ---- */}
       <Stack gap="sm" style={{ flex: "1 1 280px", maxWidth: 360, minWidth: 0 }}>
         <Paper withBorder p="md" radius="md" bg="dark.6">
           <Group justify="space-between" mb={6} wrap="nowrap">
-            <Text fw={700}>Play with AI</Text>
+            <Text fw={700}>Game vs AI</Text>
             <Badge variant="light">{levelLabel}</Badge>
           </Group>
           <Text size="sm" c="dimmed">
-            {outcome ? "Match is over." : statusText}
+            {outcome ? "The game is over." : statusText}
           </Text>
+        </Paper>
+
+        <Paper withBorder p="md" radius="md" bg="dark.6">
+          <Switch
+            checked={evalEnabled}
+            onChange={(event) => setEvalEnabled(event.currentTarget.checked)}
+            label="Evaluation bar"
+            description="Live position analysis by Stockfish, running in your browser."
+          />
+          {evalEnabled && evaluation.error ? (
+            <Text size="xs" c="red" mt="xs">
+              Engine unavailable: {evaluation.error}
+            </Text>
+          ) : evalEnabled && evaluation.depth > 0 ? (
+            <Text size="xs" c="dimmed" mt="xs">
+              Stockfish · depth {evaluation.depth}
+            </Text>
+          ) : null}
         </Paper>
 
         {saveStatus === "error" ? (
           <Alert
             color="yellow"
             variant="light"
-            title="Can't save game to history."
+            title="Could not save the game history"
           >
             <Text size="sm" mb="xs">
-              Match is still playable. Try saving it to have it in your history.
+              The game continues normally. Try saving again so this game shows
+              up in your Game history.
             </Text>
             <Button
               size="xs"
               variant="default"
               onClick={() => persist({ resigned })}
             >
-              Try saving again
+              Retry saving
             </Button>
           </Alert>
         ) : null}
 
         {aiError ? (
-          <Alert color="red" variant="light" title="Could not connect to AI">
+          <Alert color="red" variant="light" title="Could not reach the AI">
             <Text size="sm" mb="xs">
-              {aiError}. Something went wrong with the AI service
+              {aiError}. Check that the AI service is running (default port
+              8000).
             </Text>
             <Button
               size="xs"
               variant="default"
               onClick={() => void requestAiMove()}
             >
-              Retry
+              Try again
             </Button>
           </Alert>
         ) : null}
@@ -333,8 +383,8 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
               outcome === "win"
                 ? "You won!"
                 : outcome === "loss"
-                  ? "You lost!"
-                  : "You drew!"
+                  ? "You lost"
+                  : "Draw"
             }
           >
             <Text size="sm" mb="xs">
@@ -343,9 +393,9 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
             <Group justify="space-between" wrap="nowrap" gap="xs">
               <Text size="xs" c="dimmed">
                 {saveStatus === "saved"
-                  ? "Saved to history."
+                  ? "Saved to your history."
                   : saveStatus === "saving"
-                    ? "Saving to history..."
+                    ? "Saving to your history…"
                     : ""}
               </Text>
               {savedGameId && saveStatus === "saved" ? (
@@ -354,7 +404,7 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
                   href={`/history/ai/${savedGameId}`}
                   size="xs"
                 >
-                  Replay the match
+                  Review game
                 </Button>
               ) : null}
             </Group>
@@ -364,9 +414,9 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
         <MoveList sans={history.map((move) => move.san)} />
 
         <SimpleGrid cols={2} spacing="xs">
-          <Button onClick={resetGame}>New match</Button>
+          <Button onClick={resetGame}>New game</Button>
           <Button variant="default" onClick={() => setFlipped((f) => !f)}>
-            Flip the board
+            Flip board
           </Button>
           <Button variant="default" onClick={handleUndo} disabled={!canUndo}>
             Undo
@@ -382,7 +432,7 @@ export function AiGame({ humanColor, levelId, levelLabel }: AiGameProps) {
         </SimpleGrid>
 
         <Anchor component={Link} href="/" size="sm" c="dimmed">
-          ← Back to home
+          ← Change game setup
         </Anchor>
       </Stack>
     </Box>
