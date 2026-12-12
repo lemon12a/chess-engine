@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
+import { transferGuestData } from "../guest";
 
 vi.stubEnv("BETTER_AUTH_SECRET", "test-secret-test-secret-test-secret-1234");
 vi.stubEnv("BETTER_AUTH_URL", "http://localhost:3000");
@@ -94,5 +95,33 @@ describe("PATCH /api/profile", () => {
     const response = await patch(cookie, { image: null });
     expect(response.status).toBe(200);
     expect((await response.json()).user.image).toBeNull();
+  });
+});
+
+describe("guest sign-up", () => {
+  const insertUser = async (
+    id: string,
+    image: string | null,
+    isAnonymous = false,
+  ) => {
+    await db
+      .insert(user)
+      .values({ id, name: id, email: `${id}@test.local`, image, isAnonymous });
+  };
+
+  it("copies the guest avatar to a fresh account", async () => {
+    await insertUser("guest-a", "piece:bN:2", true);
+    await insertUser("member-a", null);
+    await transferGuestData("guest-a", "member-a");
+    const [row] = await db.select().from(user).where(eq(user.id, "member-a"));
+    expect(row.image).toBe("piece:bN:2");
+  });
+
+  it("keeps an avatar the account already has", async () => {
+    await insertUser("guest-b", "piece:bN:2", true);
+    await insertUser("member-b", "piece:wK:0");
+    await transferGuestData("guest-b", "member-b");
+    const [row] = await db.select().from(user).where(eq(user.id, "member-b"));
+    expect(row.image).toBe("piece:wK:0");
   });
 });

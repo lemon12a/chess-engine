@@ -1,5 +1,5 @@
-import { eq, or } from "drizzle-orm";
-import { aiGames, db, games, matchQueue, ratings } from "@/db/client";
+import { and, eq, isNull, or } from "drizzle-orm";
+import { aiGames, db, games, matchQueue, ratings, user } from "@/db/client";
 
 /**
  * Gọi khi khách đăng ký/đăng nhập (better-auth chuẩn bị xoá tài khoản khách).
@@ -34,6 +34,18 @@ export async function transferGuestData(
     const isFreshAccount =
       !hasGames && existing.every((row) => row.gamesPlayed === 0);
     if (!isFreshAccount) return;
+
+    // Fresh account: also keep the guest's avatar (never overwrite one it already has).
+    const [guest] = await tx
+      .select({ image: user.image })
+      .from(user)
+      .where(eq(user.id, fromId));
+    if (guest?.image) {
+      await tx
+        .update(user)
+        .set({ image: guest.image })
+        .where(and(eq(user.id, toId), isNull(user.image)));
+    }
 
     await tx.delete(ratings).where(eq(ratings.userId, toId));
     await tx
