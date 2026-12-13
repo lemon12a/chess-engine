@@ -26,6 +26,8 @@ checkpoints/
 /ai-services/data/
 /ai-services/logs/
 /ai-services/checkpoints/
+!results/calibration/
+!results/calibration/*
 # Chỉ chặn thư mục dữ liệu ván cờ ở thư mục gốc của dự án. Không dùng `games/` trần vì
 # nó chặn luôn web-platform/app/api/games (các route PvP).
 /games/

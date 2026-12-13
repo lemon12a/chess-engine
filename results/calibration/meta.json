@@ -1,0 +1,13 @@
+{
+  "checkpoint": "pretrained_lichess.pt",
+  "sha256": "1f5a28b2323e",
+  "stockfish": "Stockfish 19",
+  "sf_time": 0.1,
+  "max_plies": 300,
+  "simulations": {
+    "1": 10,
+    "2": 40,
+    "3": 100,
+    "4": 200
+  }
+}
