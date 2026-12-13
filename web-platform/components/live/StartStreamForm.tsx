@@ -73,7 +73,8 @@ export function StartStreamForm() {
       <Paper withBorder p="md" radius="md" bg="dark.6">
         <Stack gap="xs">
           <Text size="sm">
-            Only registered accounts can livestream. Guests can still watch and chat.
+            Only registered accounts can livestream. Guests can still watch and
+            chat.
           </Text>
           <Group gap="xs">
             <Button component={Link} href="/sign-up" size="xs">

@@ -20,7 +20,7 @@ export function parseStreamInput(body: Record<string, unknown>): StreamInput {
   if (title.length === 0 || title.length > STREAM_TITLE_MAX) {
     throw new GameError(
       "bad_request",
-      `Tên phòng cần từ 1 đến ${STREAM_TITLE_MAX} ký tự.`,
+      `Room name must be between 1 and ${STREAM_TITLE_MAX} characters.`,
     );
   }
 
@@ -50,7 +50,7 @@ export function parseChatBody(body: Record<string, unknown>): string {
   if (text.length === 0 || text.length > STREAM_CHAT_MAX) {
     throw new GameError(
       "bad_request",
-      `Tin nhắn cần từ 1 đến ${STREAM_CHAT_MAX} ký tự.`,
+      `Message must be between 1 and ${STREAM_CHAT_MAX} characters.`,
     );
   }
   return text;

@@ -45,11 +45,7 @@ export function StreamRoom({ streamId }: { streamId: string }) {
 
   if (notFound) {
     return (
-      <Alert
-        color="red"
-        variant="light"
-        title="Livestream room not found"
-      >
+      <Alert color="red" variant="light" title="Livestream room not found">
         <Text size="sm" mb="xs">
           The link may be invalid or the room may have been removed.
         </Text>
@@ -87,7 +83,8 @@ export function StreamRoom({ streamId }: { streamId: string }) {
     gameArea = (
       <Paper withBorder p="xl" radius="md" bg="dark.6">
         <Text size="sm" c="dimmed" ta="center">
-          No game has started in this room yet. It will appear here once it begins.
+          No game has started in this room yet. It will appear here once it
+          begins.
         </Text>
       </Paper>
     );
@@ -174,7 +171,9 @@ export function StreamRoom({ streamId }: { streamId: string }) {
 
       {live && !stream.hostOnline ? (
         <Alert color="yellow" variant="light" title="Host disconnected">
-          <Text size="sm">The room will close if the host does not return.</Text>
+          <Text size="sm">
+            The room will close if the host does not return.
+          </Text>
         </Alert>
       ) : null}
       {actionError ? (

@@ -62,8 +62,8 @@ export function HostRequests({ stream, onChanged }: PanelProps) {
         />
         {gameRunning ? (
           <Text size="xs" c="dimmed">
-            The current game is not finished. You can invite the next person after
-            the game ends.
+            The current game is not finished. You can invite the next person
+            after the game ends.
           </Text>
         ) : null}
         {stream.playRequests.length === 0 ? (
@@ -148,7 +148,9 @@ export function RequestPlayButton({ stream, onChanged }: PanelProps) {
           loading={busy}
           onClick={() => void toggle()}
         >
-          {requested ? "Play requested · click to cancel" : "Request to play with host"}
+          {requested
+            ? "Play requested · click to cancel"
+            : "Request to play with host"}
         </Button>
         <Text size="xs" c="dimmed">
           {requested

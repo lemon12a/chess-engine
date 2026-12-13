@@ -11,7 +11,8 @@ export default function WatchPage() {
           <Stack gap={4}>
             <Title order={1}>Watch live</Title>
             <Text c="dimmed" size="sm">
-              The board is delayed by a few seconds so viewers cannot coach the players.
+              The board is delayed by a few seconds so viewers cannot coach the
+              players.
             </Text>
           </Stack>
           <Title order={3}>Livestream rooms</Title>

@@ -94,7 +94,9 @@ export function StreamChat({
       stickRef.current = true;
     } catch (caught) {
       setError(
-        caught instanceof Error ? caught.message : "Could not send the message.",
+        caught instanceof Error
+          ? caught.message
+          : "Could not send the message.",
       );
     } finally {
       setBusy(false);
