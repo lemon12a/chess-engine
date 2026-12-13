@@ -92,14 +92,15 @@ export function ReplayView({ data }: { data: ReplayData }) {
     [data.sans, ply],
   );
   const board = chess.board();
-  const lastVerbose = chess.history({ verbose: true }).at(-1);
+  const verboseHistory = chess.history({ verbose: true });
+  const lastVerbose = verboseHistory.at(-1);
   const lastMove = lastVerbose
     ? { from: lastVerbose.from, to: lastVerbose.to }
     : undefined;
   const checkedKingSquare = chess.isCheck()
     ? findKingSquare(board, chess.turn())
     : null;
-  const material = analyzeMaterial(board);
+  const material = analyzeMaterial(board, verboseHistory);
 
   const topColor = flipped ? "w" : "b";
   const bottomColor = flipped ? "b" : "w";

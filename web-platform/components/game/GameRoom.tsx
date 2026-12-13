@@ -226,7 +226,7 @@ export function GameRoom({ gameId }: { gameId: string }) {
   const board = chess.board();
   const history = chess.history({ verbose: true });
   const lastMove: Move | undefined = history[history.length - 1];
-  const material = analyzeMaterial(board);
+  const material = analyzeMaterial(board, history);
   const ongoing = view.status === "ongoing";
   const canMove = ongoing && side !== null && turn === side && !busy;
   const legalMoves = selected

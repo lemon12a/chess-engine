@@ -99,7 +99,7 @@ export function ChessBoard({
   const board = game.board();
   const history = game.history({ verbose: true });
   const lastMove: Move | undefined = history[history.length - 1];
-  const material = analyzeMaterial(board);
+  const material = analyzeMaterial(board, history);
   const isOver = resigned || game.isGameOver();
   const legalTargets: Square[] = selected
     ? game.moves({ square: selected, verbose: true }).map((move) => move.to)

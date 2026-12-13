@@ -1,4 +1,4 @@
-import type { Color, PieceSymbol } from "chess.js";
+import type { Color, Move, PieceSymbol } from "chess.js";
 import type { Board } from "./board";
 
 const START_COUNTS: Record<PieceSymbol, number> = {
@@ -19,10 +19,13 @@ const PIECE_VALUE: Record<PieceSymbol, number> = {
 };
 const CAPTURE_ORDER: PieceSymbol[] = ["q", "r", "b", "n", "p"];
 
-// Tính quân đã bị bắt + chênh lệch vật chất từ thế cờ hiện tại.
-// Lưu ý: nếu tốt phong cấp thì "quân bị bắt" hiển thị có thể lệch 1 chút so với
-// thực tế (sẽ sửa ở bước 2).
-export function analyzeMaterial(board: Board) {
+// Captured pieces + material difference.
+// Pass the verbose move history so captures stay correct after promotions;
+// without it, captures are estimated from the pieces left on the board.
+export function analyzeMaterial(
+  board: Board,
+  history?: Pick<Move, "color" | "captured">[],
+) {
   const counts: Record<Color, Record<PieceSymbol, number>> = {
     w: { p: 0, n: 0, b: 0, r: 0, q: 0, k: 0 },
     b: { p: 0, n: 0, b: 0, r: 0, q: 0, k: 0 },
@@ -39,8 +42,19 @@ export function analyzeMaterial(board: Board) {
       0,
     );
 
-  // Các quân của ĐỐI THỦ mà `color` đã bắt được
+  // Pieces of the OPPONENT that `color` has captured
   const capturedBy = (color: Color): PieceSymbol[] => {
+    if (history) {
+      const tally: Partial<Record<PieceSymbol, number>> = {};
+      for (const move of history) {
+        if (move.color === color && move.captured) {
+          tally[move.captured] = (tally[move.captured] ?? 0) + 1;
+        }
+      }
+      return CAPTURE_ORDER.flatMap((type) =>
+        Array.from({ length: tally[type] ?? 0 }, () => type),
+      );
+    }
     const opponent: Color = color === "w" ? "b" : "w";
     return CAPTURE_ORDER.flatMap((type) =>
       Array.from(
