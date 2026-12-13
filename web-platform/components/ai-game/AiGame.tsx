@@ -28,6 +28,7 @@ import { BoardGrid } from "@/components/board/BoardGrid";
 import { EvalBar } from "@/lib/engine/EvalBar";
 import { MoveList } from "@/components/board/MoveList";
 import { PlayerBar } from "@/components/board/PlayerBar";
+import { PromotionModal } from "@/components/game/PromotionModal";
 
 const AI_SERVICE_URL =
   process.env.NEXT_PUBLIC_AI_SERVICE_URL ?? "http://localhost:8000";
@@ -68,6 +69,10 @@ export function ChessBoard({
   const [aiError, setAiError] = useState<string | null>(null);
   const [resigned, setResigned] = useState(false);
   const [flipped, setFlipped] = useState(humanColor === "b");
+  const [pendingPromotion, setPendingPromotion] = useState<{
+    from: Square;
+    to: Square;
+  } | null>(null);
 
   // Mỗi lần reset/hoàn tác/xin thua, tăng số này để bỏ qua kết quả của yêu cầu
   // AI đang chờ (tránh AI đi nước cũ vào ván mới).
@@ -186,16 +191,27 @@ export function ChessBoard({
   }
 
   // ---- Các thao tác của người chơi ----
+  function playHumanMove(from: Square, to: Square, promotion?: string) {
+    const move = game.move({ from, to, promotion });
+    setSelected(null);
+    setPendingPromotion(null);
+    setVersion((v) => v + 1);
+    if (move) persist();
+    if (move && !game.isGameOver()) void requestAiMove();
+  }
+
   function handleSquareClick(square: Square) {
-    if (isOver || aiThinking || turn !== humanColor) return;
+    if (isOver || aiThinking || turn !== humanColor || pendingPromotion) return;
 
     if (selected && legalTargets.includes(square)) {
-      // MVP: tự động phong Hậu (sẽ thay ở bước 3)
-      const move = game.move({ from: selected, to: square, promotion: "q" });
-      setSelected(null);
-      setVersion((v) => v + 1);
-      if (move) persist();
-      if (move && !game.isGameOver()) void requestAiMove();
+      const target = game
+        .moves({ square: selected, verbose: true })
+        .find((move) => move.to === square);
+      if (target?.promotion) {
+        setPendingPromotion({ from: selected, to: square }); // wait for the player's choice
+        return;
+      }
+      playHumanMove(selected, square);
       return;
     }
 
@@ -204,6 +220,7 @@ export function ChessBoard({
   }
 
   function resetGame() {
+    setPendingPromotion(null);
     requestIdRef.current += 1;
     // Ván cũ giữ nguyên trong lịch sử; ván mới sẽ có bản ghi riêng khi có nước đi đầu.
     recorderRef.current = newRecorder();
@@ -219,6 +236,7 @@ export function ChessBoard({
   }
 
   function handleUndo() {
+    setPendingPromotion(null);
     if (!canUndo) return;
     requestIdRef.current += 1;
     // Lùi tới trước nước đi gần nhất của người chơi (kèm nước đáp trả của AI)
@@ -231,6 +249,7 @@ export function ChessBoard({
   }
 
   function handleResign() {
+    setPendingPromotion(null);
     if (isOver) return;
     requestIdRef.current += 1;
     setAiThinking(false);
@@ -273,170 +292,192 @@ export function ChessBoard({
   }
 
   return (
-    <Box
-      style={{
-        display: "flex",
-        flexWrap: "wrap",
-        gap: 24,
-        justifyContent: "center",
-        alignItems: "flex-start",
-      }}
-    >
-      {/* ---- Board column ---- */}
-      <Stack gap="xs" style={{ flex: "1 1 360px", maxWidth: 560, minWidth: 0 }}>
-        {renderBar(topColor)}
-        <Box style={{ display: "flex", alignItems: "stretch", gap: 8 }}>
-          {evalEnabled ? (
-            <EvalBar
-              score={evaluation.score}
-              flipped={flipped}
-              loading={evaluation.thinking}
-            />
-          ) : null}
-          <Box style={{ flex: 1, minWidth: 0 }}>
-            <BoardGrid
-              board={board}
-              flipped={flipped}
-              selected={selected}
-              legalTargets={legalTargets}
-              lastMove={lastMove}
-              checkedKingSquare={checkedKingSquare}
-              clickable={!isOver && !aiThinking}
-              onSquareClick={handleSquareClick}
-            />
+    <>
+      <Box
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: 24,
+          justifyContent: "center",
+          alignItems: "flex-start",
+        }}
+      >
+        {/* ---- Board column ---- */}
+        <Stack
+          gap="xs"
+          style={{ flex: "1 1 360px", maxWidth: 560, minWidth: 0 }}
+        >
+          {renderBar(topColor)}
+          <Box style={{ display: "flex", alignItems: "stretch", gap: 8 }}>
+            {evalEnabled ? (
+              <EvalBar
+                score={evaluation.score}
+                flipped={flipped}
+                loading={evaluation.thinking}
+              />
+            ) : null}
+            <Box style={{ flex: 1, minWidth: 0 }}>
+              <BoardGrid
+                board={board}
+                flipped={flipped}
+                selected={selected}
+                legalTargets={legalTargets}
+                lastMove={lastMove}
+                checkedKingSquare={checkedKingSquare}
+                clickable={!isOver && !aiThinking}
+                onSquareClick={handleSquareClick}
+              />
+            </Box>
           </Box>
-        </Box>
-        {renderBar(bottomColor)}
-      </Stack>
+          {renderBar(bottomColor)}
+        </Stack>
 
-      {/* ---- Info column ---- */}
-      <Stack gap="sm" style={{ flex: "1 1 280px", maxWidth: 360, minWidth: 0 }}>
-        <Paper withBorder p="md" radius="md" bg="dark.6">
-          <Group justify="space-between" mb={6} wrap="nowrap">
-            <Text fw={700}>Game vs AI</Text>
-            <Badge variant="light">{levelLabel}</Badge>
-          </Group>
-          <Text size="sm" c="dimmed">
-            {outcome ? "The game is over." : statusText}
-          </Text>
-        </Paper>
-
-        <Paper withBorder p="md" radius="md" bg="dark.6">
-          <Switch
-            checked={evalEnabled}
-            onChange={(event) => setEvalEnabled(event.currentTarget.checked)}
-            label="Evaluation bar"
-            description="Live position analysis by Stockfish, running in your browser."
-          />
-          {evalEnabled && evaluation.error ? (
-            <Text size="xs" c="red" mt="xs">
-              Engine unavailable: {evaluation.error}
-            </Text>
-          ) : evalEnabled && evaluation.depth > 0 ? (
-            <Text size="xs" c="dimmed" mt="xs">
-              Stockfish · depth {evaluation.depth}
-            </Text>
-          ) : null}
-        </Paper>
-
-        {saveStatus === "error" ? (
-          <Alert
-            color="yellow"
-            variant="light"
-            title="Could not save the game history"
-          >
-            <Text size="sm" mb="xs">
-              The game continues normally. Try saving again so this game shows
-              up in your Game history.
-            </Text>
-            <Button
-              size="xs"
-              variant="default"
-              onClick={() => persist({ resigned })}
-            >
-              Retry saving
-            </Button>
-          </Alert>
-        ) : null}
-
-        {aiError ? (
-          <Alert color="red" variant="light" title="Could not reach the AI">
-            <Text size="sm" mb="xs">
-              {aiError}. Check that the AI service is running (default port
-              8000).
-            </Text>
-            <Button
-              size="xs"
-              variant="default"
-              onClick={() => void requestAiMove()}
-            >
-              Try again
-            </Button>
-          </Alert>
-        ) : null}
-
-        {outcome ? (
-          <Alert
-            variant="light"
-            color={
-              outcome === "win" ? "green" : outcome === "loss" ? "red" : "gray"
-            }
-            title={
-              outcome === "win"
-                ? "You won!"
-                : outcome === "loss"
-                  ? "You lost"
-                  : "Draw"
-            }
-          >
-            <Text size="sm" mb="xs">
-              {statusText}
-            </Text>
-            <Group justify="space-between" wrap="nowrap" gap="xs">
-              <Text size="xs" c="dimmed">
-                {saveStatus === "saved"
-                  ? "Saved to your history."
-                  : saveStatus === "saving"
-                    ? "Saving to your history…"
-                    : ""}
-              </Text>
-              {savedGameId && saveStatus === "saved" ? (
-                <Button
-                  component={Link}
-                  href={`/history/ai/${savedGameId}`}
-                  size="xs"
-                >
-                  Review game
-                </Button>
-              ) : null}
+        {/* ---- Info column ---- */}
+        <Stack
+          gap="sm"
+          style={{ flex: "1 1 280px", maxWidth: 360, minWidth: 0 }}
+        >
+          <Paper withBorder p="md" radius="md" bg="dark.6">
+            <Group justify="space-between" mb={6} wrap="nowrap">
+              <Text fw={700}>Game vs AI</Text>
+              <Badge variant="light">{levelLabel}</Badge>
             </Group>
-          </Alert>
-        ) : null}
+            <Text size="sm" c="dimmed">
+              {outcome ? "The game is over." : statusText}
+            </Text>
+          </Paper>
 
-        <MoveList sans={history.map((move) => move.san)} />
+          <Paper withBorder p="md" radius="md" bg="dark.6">
+            <Switch
+              checked={evalEnabled}
+              onChange={(event) => setEvalEnabled(event.currentTarget.checked)}
+              label="Evaluation bar"
+              description="Live position analysis by Stockfish, running in your browser."
+            />
+            {evalEnabled && evaluation.error ? (
+              <Text size="xs" c="red" mt="xs">
+                Engine unavailable: {evaluation.error}
+              </Text>
+            ) : evalEnabled && evaluation.depth > 0 ? (
+              <Text size="xs" c="dimmed" mt="xs">
+                Stockfish · depth {evaluation.depth}
+              </Text>
+            ) : null}
+          </Paper>
 
-        <SimpleGrid cols={2} spacing="xs">
-          <Button onClick={resetGame}>New game</Button>
-          <Button variant="default" onClick={() => setFlipped((f) => !f)}>
-            Flip board
-          </Button>
-          <Button variant="default" onClick={handleUndo} disabled={!canUndo}>
-            Undo
-          </Button>
-          <Button
-            variant="light"
-            color="red"
-            onClick={handleResign}
-            disabled={isOver}
-          >
-            Resign
-          </Button>
-        </SimpleGrid>
+          {saveStatus === "error" ? (
+            <Alert
+              color="yellow"
+              variant="light"
+              title="Could not save the game history"
+            >
+              <Text size="sm" mb="xs">
+                The game continues normally. Try saving again so this game shows
+                up in your Game history.
+              </Text>
+              <Button
+                size="xs"
+                variant="default"
+                onClick={() => persist({ resigned })}
+              >
+                Retry saving
+              </Button>
+            </Alert>
+          ) : null}
 
-        <Anchor component={Link} href="/" size="sm" c="dimmed">
-          ← Change game setup
-        </Anchor>
-      </Stack>
-    </Box>
+          {aiError ? (
+            <Alert color="red" variant="light" title="Could not reach the AI">
+              <Text size="sm" mb="xs">
+                {aiError}. Check that the AI service is running (default port
+                8000).
+              </Text>
+              <Button
+                size="xs"
+                variant="default"
+                onClick={() => void requestAiMove()}
+              >
+                Try again
+              </Button>
+            </Alert>
+          ) : null}
+
+          {outcome ? (
+            <Alert
+              variant="light"
+              color={
+                outcome === "win"
+                  ? "green"
+                  : outcome === "loss"
+                    ? "red"
+                    : "gray"
+              }
+              title={
+                outcome === "win"
+                  ? "You won!"
+                  : outcome === "loss"
+                    ? "You lost"
+                    : "Draw"
+              }
+            >
+              <Text size="sm" mb="xs">
+                {statusText}
+              </Text>
+              <Group justify="space-between" wrap="nowrap" gap="xs">
+                <Text size="xs" c="dimmed">
+                  {saveStatus === "saved"
+                    ? "Saved to your history."
+                    : saveStatus === "saving"
+                      ? "Saving to your history…"
+                      : ""}
+                </Text>
+                {savedGameId && saveStatus === "saved" ? (
+                  <Button
+                    component={Link}
+                    href={`/history/ai/${savedGameId}`}
+                    size="xs"
+                  >
+                    Review game
+                  </Button>
+                ) : null}
+              </Group>
+            </Alert>
+          ) : null}
+
+          <MoveList sans={history.map((move) => move.san)} />
+
+          <SimpleGrid cols={2} spacing="xs">
+            <Button onClick={resetGame}>New game</Button>
+            <Button variant="default" onClick={() => setFlipped((f) => !f)}>
+              Flip board
+            </Button>
+            <Button variant="default" onClick={handleUndo} disabled={!canUndo}>
+              Undo
+            </Button>
+            <Button
+              variant="light"
+              color="red"
+              onClick={handleResign}
+              disabled={isOver}
+            >
+              Resign
+            </Button>
+          </SimpleGrid>
+
+          <Anchor component={Link} href="/" size="sm" c="dimmed">
+            ← Change game setup
+          </Anchor>
+        </Stack>
+      </Box>
+      <PromotionModal
+        opened={pendingPromotion !== null}
+        color={humanColor}
+        onCancel={() => setPendingPromotion(null)}
+        onPick={(piece) =>
+          pendingPromotion
+            ? playHumanMove(pendingPromotion.from, pendingPromotion.to, piece)
+            : undefined
+        }
+      />
+    </>
   );
 }
