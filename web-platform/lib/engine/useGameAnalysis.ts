@@ -1,10 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { getEngine } from "./browser";
 import { getCachedEval } from "./cache";
-import { ANALYSIS_PROFILE, SearchCancelledError, searchWithCache } from "./stockfishEngine";
-import type { EvalResult } from "./types";
+import {
+  ANALYSIS_PROFILE,
+  SearchCancelledError,
+  searchWithCache,
+} from "./stockfishEngine";
+import type { EvalResult } from "./engineTypes";
 
 export interface GameAnalysis {
   /** Phần tử i là kết quả của thế cờ sau i nửa nước (null nếu chưa tính tới). */
@@ -29,12 +33,6 @@ export function useGameAnalysis(options: {
   const [results, setResults] = useState<(EvalResult | null)[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  // Vòng phân tích đọc `ply` mới nhất qua ref, không phải chạy lại cả vòng mỗi lần đổi nước.
-  const plyRef = useRef(ply);
-  useEffect(() => {
-    plyRef.current = ply;
-  }, [ply]);
-
   useEffect(() => {
     if (!enabled || fens.length === 0) return;
 
@@ -44,7 +42,7 @@ export function useGameAnalysis(options: {
 
     /** Thế cờ cần tính kế tiếp: thế đang xem, rồi lan dần ra hai bên. -1 nếu đã xong hết. */
     const pickNext = (): number => {
-      const center = Math.min(Math.max(plyRef.current, 0), fens.length - 1);
+      const center = Math.min(Math.max(ply, 0), fens.length - 1);
       if (!local[center]) return center;
       for (let distance = 1; distance < fens.length; distance += 1) {
         const forward = center + distance;
@@ -66,14 +64,23 @@ export function useGameAnalysis(options: {
         if (cancelled) return;
         const index = pickNext();
         if (index < 0) return;
-        const handle = searchWithCache(engine, fens[index], ANALYSIS_PROFILE);
+        const handle = searchWithCache(engine, fens[index], {
+          ...ANALYSIS_PROFILE,
+          onUpdate: (result) => {
+            if (cancelled) return;
+            local[index] = result;
+            setResults([...local]);
+          },
+        });
         currentHandle = handle;
         try {
           local[index] = await handle.promise;
           if (!cancelled) setResults([...local]);
         } catch (caught) {
           if (cancelled || caught instanceof SearchCancelledError) return;
-          setError(caught instanceof Error ? caught.message : "The engine failed.");
+          setError(
+            caught instanceof Error ? caught.message : "The engine failed.",
+          );
           return;
         }
       }
@@ -84,13 +91,13 @@ export function useGameAnalysis(options: {
       cancelled = true;
       currentHandle?.cancel();
     };
-  }, [fens, enabled]);
+  }, [fens, enabled, ply]);
 
   const active = enabled && fens.length > 0;
   const padded = active ? fens.map((_, i) => results[i] ?? null) : [];
   return {
     results: padded,
-    analyzed: padded.filter(Boolean).length,
+    analyzed: padded.filter((result) => result?.completed).length,
     total: active ? fens.length : 0,
     error: active ? error : null,
   };

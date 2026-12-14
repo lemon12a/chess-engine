@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "predev": "node scripts/copy-stockfish.mjs",
     "build": "next build",
+    "prebuild": "node scripts/copy-stockfish.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
