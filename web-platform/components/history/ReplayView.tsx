@@ -16,7 +16,7 @@ import {
   Text,
 } from "@mantine/core";
 import { BoardGrid } from "@/components/board/BoardGrid";
-import { EvalBar } from "@/lib/engine/EvalBar";
+import { EvalBar } from "@/components/board/EvalBar";
 import { MoveList } from "@/components/board/MoveList";
 import { PlayerBar } from "@/components/board/PlayerBar";
 import { findKingSquare } from "@/lib/chess/board";

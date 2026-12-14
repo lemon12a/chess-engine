@@ -25,7 +25,7 @@ import { analyzeMaterial } from "@/lib/chess/material";
 import { getGameStatus } from "@/lib/chess/outcome";
 import { useEvaluation } from "@/lib/engine/useEvaluation";
 import { BoardGrid } from "@/components/board/BoardGrid";
-import { EvalBar } from "@/lib/engine/EvalBar";
+import { EvalBar } from "@/components/board/EvalBar";
 import { MoveList } from "@/components/board/MoveList";
 import { PlayerBar } from "@/components/board/PlayerBar";
 import { PromotionModal } from "@/components/game/PromotionModal";

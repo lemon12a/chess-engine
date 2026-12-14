@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@mantine/hooks";
 import { barPercent, describeScore, formatCp, formatScore } from "@/lib/engine/evalMath";
-import type { EvalScore } from "@/lib/engine/types";
+import type { EvalScore } from "@/lib/engine/engineTypes";
 
 const FILL_MS = 650;
 const NUMBER_MS = 550;
