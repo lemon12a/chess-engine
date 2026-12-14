@@ -57,6 +57,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 const post = <T>(path: string, body?: unknown) =>
   request<T>(path, { method: "POST", body: JSON.stringify(body ?? {}) });
 
+export interface SiteStats {
+  games: number;
+  playing: number;
+  searching: number;
+  streams: number;
+}
+
 export const gameApi = {
   view: async (id: string, signal?: AbortSignal) =>
     (await request<{ game: GameView }>(`/api/games/${id}`, { signal })).game,
@@ -82,6 +89,7 @@ export const gameApi = {
     (await request<{ games: LiveGameSummary[] }>("/api/watch", { signal }))
       .games,
   me: () => request<MeInfo>("/api/me"),
+  stats: () => request<SiteStats>("/api/stats"),
 };
 
 export const matchApi = {
